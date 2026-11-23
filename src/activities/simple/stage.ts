@@ -1,5 +1,5 @@
 import { S } from '../../strings';
-import { h, rich } from '../../ui/dom';
+import { h, points, rich } from '../../ui/dom';
 import { nickname } from '../../core/nicknames';
 import { joinBlock, type StageViewFn } from '../../stage/env';
 import { modePill } from '../../ui/pill';
@@ -69,7 +69,7 @@ export const pictureStage: StageViewFn = (env) => {
         return h('figure', null, ok(src) ? h('img', { src, alt: f.caption ?? '' }) : null,
           f.caption ? h('figcaption', null, rich(f.caption)) : null);
       })),
-      a.text ? h('div', { class: 'answer-card compact' }, h('p', { class: 'answer-text' }, rich(a.text))) : null,
+      a.text ? h('div', { class: 'answer-card compact' }, points(a.text, 'answer-text')) : null,
       a.credit ? h('p', { class: 'credit muted' }, a.credit) : null);
   }
   const src = env.session.images[env.activity.image];
@@ -94,6 +94,16 @@ export const introStage: StageViewFn = (env) => {
       p.role ? h('p', { class: 'person-role' }, p.role) : null,
       p.bullets ? h('ul', { class: 'person-bullets' }, (p.bullets as string[]).map((b) => h('li', null, rich(b)))) : null,
       p.contact ? h('p', { class: 'person-contact' }, p.contact) : null)) : null);
+};
+
+/** Bullets: a heading and a list of points. */
+export const bulletsStage: StageViewFn = (env) => {
+  const a = env.activity;
+  return h('div', { class: 'view bullets-view' },
+    h('h1', { class: 'headline' }, a.title),
+    a.lead ? h('p', { class: 'kicker' }, rich(a.lead)) : null,
+    h('ol', { class: 'bullet-list' }, (a.bullets as string[]).map((b, i) =>
+      h('li', null, h('span', { class: 'bullet-mark' }, i + 1), h('span', null, rich(b))))));
 };
 
 export const endStage: StageViewFn = (env) =>

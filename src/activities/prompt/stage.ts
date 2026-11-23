@@ -1,5 +1,5 @@
 import { S } from '../../strings';
-import { h, rich } from '../../ui/dom';
+import { h, points, rich } from '../../ui/dom';
 import { modePill } from '../../ui/pill';
 import { stageCountdown, type StageViewFn } from '../../stage/env';
 
@@ -17,7 +17,7 @@ export const promptStage: StageViewFn = (env) => {
       h('div', { class: 'figure-row' },
         h('div', { class: 'answer-card' },
           h('p', { class: 'answer-label' }, a.revealTitle ?? S.modelAnswer),
-          h('p', { class: 'answer-text' }, rich(a.reveal))),
+          points(a.reveal, 'answer-text')),
         image));
   }
   const image = figure(env.session.images[a.image]);

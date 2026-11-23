@@ -143,6 +143,8 @@ strong { font-weight: 700; }
   font-size: 1.1rem; padding: 0.9rem 1rem; background: var(--good-soft); border-left: 5px solid var(--good); border-radius: 0 12px 12px 0;
 }
 .reveal-text p { margin: 0; }
+ul.points { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 0.3em; }
+ul.points li::marker { color: var(--good); }
 
 .result { font-size: 1.8rem; font-weight: 800; }
 .result.right { color: var(--good); }

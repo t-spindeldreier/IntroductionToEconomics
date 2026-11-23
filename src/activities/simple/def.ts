@@ -130,6 +130,31 @@ export const introDef: ActivityDef = {
   enter: () => ({ view: { type: 'picture' } }), // phones: just "look at the screen"
 };
 
+/**
+ * Bullets: a heading and a list of points, for example the learning objectives at the end.
+ *   title     heading
+ *   lead      a line above the list ("After this session you can")
+ *   bullets   2 to 8 points
+ * Also part of the study slides.
+ */
+export const bulletsDef: ActivityDef = {
+  type: 'bullets',
+  validate(a, v) {
+    v.only(a, ['type', 'id', 'title', 'lead', 'bullets']);
+    v.text(a, 'title', { required: true, max: 80 });
+    v.text(a, 'lead', { max: 120 });
+    const ok = Array.isArray(a.bullets) && a.bullets.length >= 2 && a.bullets.length <= 8
+      && a.bullets.every((t: unknown) => typeof t === 'string' && t.trim() !== '' && t.length <= 200);
+    if (!ok) v.at('bullets').err('must be a list of 2 to 8 texts of at most 200 characters');
+  },
+  itemCount: () => 0,
+  phases: () => ['show'],
+  defaultPhases: () => ['show'],
+  phaseLabel: () => S.phase.show,
+  stepLabel: (a) => `${S.step.bullets}: ${a.title}`,
+  enter: () => ({ view: { type: 'picture' } }), // phones: just "look at the screen"
+};
+
 /** End: thank-you screen; phones show the final rank. */
 export const endDef: ActivityDef = {
   type: 'end',

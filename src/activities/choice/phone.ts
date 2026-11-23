@@ -1,7 +1,7 @@
 // Choice on the phone: one button per option; after the reveal, the own result.
 
 import { S } from '../../strings';
-import { h } from '../../ui/dom';
+import { h, points } from '../../ui/dom';
 import { msLeft } from '../../core/timer';
 import { answerStatus, waiting, type PhoneEnv, type PhoneViewFn } from '../../phone/env';
 
@@ -40,7 +40,7 @@ export const choicePhone: PhoneViewFn = (view, env) => {
         : null,
       answered ? h('p', { class: 'muted' }, `${S.yourAnswer}: ${label(answer.v)}`) : null,
       hasCorrect ? h('p', null, `${S.answerWas}: `, h('strong', null, label(reveal.correct!))) : null,
-      reveal.explain ? h('p', { class: 'muted' }, reveal.explain) : null,
+      reveal.explain ? points(reveal.explain, 'muted') : null,
       view.scored ? ownStanding(env, true) : null);
   }
 

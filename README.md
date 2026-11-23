@@ -291,6 +291,20 @@ the session file.
 `subtitle`, `bullets` (a short list), and `person: { name, role, bullets, contact }`,
 which is shown on a card.
 
+**Bullets.** `type: bullets` is a slide with a `title`, an optional `lead` line and a
+numbered list of 2 to 8 `bullets`, for example the learning objectives at the end. It is
+also part of the study slides.
+
+**Answers as bullet points.** Every text that is shown on a green answer card (`reveal`,
+`takeaway`, `explanation`, the `text` of a picture slide) may be written as a list: put
+each point on its own line, starting with `- `.
+
+```yaml
+    reveal: |-
+      - Front and back rows differ in more than the number.
+      - With a coin, nothing about you can be related to the number you got.
+```
+
 **Picture.** `type: picture` with `image: file.jpg` shows one figure as large as the
 projector allows, for example as the opening slide before the lobby. With `images` (a
 list of up to four `{ file, caption }`), `title`, `text` and `credit` it becomes a slide

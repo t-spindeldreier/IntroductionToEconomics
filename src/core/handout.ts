@@ -20,6 +20,12 @@ import { summariseChange, summariseGuess, part1Text, signed } from '../activitie
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 /** Escape, then turn **bold** into <strong>. */
 const rich = (s: unknown) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+/** A text as a paragraph, or as bullet points if its lines start with "- ". */
+const block = (s: unknown) => {
+  const lines = String(s ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
+  if (!lines.some((l) => l.startsWith('- '))) return lines.length ? `<p>${rich(s)}</p>` : '';
+  return `<ul class="points">${lines.map((l) => `<li>${rich(l.replace(/^- /, ''))}</li>`).join('')}</ul>`;
+};
 const letter = (i: number) => String.fromCharCode(65 + i);
 const img = (src: unknown) => (typeof src === 'string' && src.startsWith('data:image/') ? `<img class="figure" src="${esc(src)}" alt="">` : '');
 const pct = (k: number, n: number) => (n ? `${Math.round((100 * k) / n)}%` : '–');
@@ -48,6 +54,8 @@ const STYLE = `
   .label { font-size: 0.75em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
   .answer { margin-top: auto; padding: 0.7em 1em; border-left: 0.4em solid #1a7f4b; background: #edf6f0; border-radius: 0 .5em .5em 0; }
   .answer .label { color: #1a7f4b; margin-bottom: .2em; }
+  ul.points { margin: 0; padding-left: 1.1em; display: grid; gap: .2em; } ul.points li::marker { color: #1a7f4b; }
+  ol.objectives { margin: .4em 0 0; padding-left: 1.4em; display: grid; gap: .6em; font-size: 1.15em; } ol.objectives li::marker { font-weight: 800; color: #14304f; }
   .options { list-style: none; margin: 0; padding: 0; display: grid; gap: .25em; }
   .options li { display: flex; justify-content: space-between; gap: 1em; padding: .2em .6em; border-radius: .4em; }
   .options li.right { background: #edf6f0; font-weight: 700; }
@@ -96,7 +104,7 @@ function* questions(session: Session): Generator<{ activity: Activity; item: num
     }
     const activity = session.activities[frame.collect ?? frame.id];
     const key = frame.collect ?? frame.key;
-    if (done.has(key) || !['guess', 'choice', 'prompt', 'table', 'chart', 'lottery', 'restaurant', 'picture'].includes(activity.type)) continue;
+    if (done.has(key) || !['guess', 'choice', 'prompt', 'table', 'chart', 'lottery', 'restaurant', 'picture', 'bullets'].includes(activity.type)) continue;
     done.add(key);
     yield { activity, item: frame.collect ? null : frame.item, key, part };
   }
@@ -164,25 +172,30 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
       const figures: { file: string; caption?: string }[] = a.images ?? [{ file: a.image }];
       slide(kicker, `<h2>${esc(a.title)}</h2>
         <div class="gallery">${figures.map((f) => `<figure>${img(session.images[f.file])}${f.caption ? `<figcaption>${rich(f.caption)}</figcaption>` : ''}</figure>`).join('')}</div>
-        ${a.text ? `<div class="answer"><p>${rich(a.text)}</p></div>` : ''}
+        ${a.text ? `<div class="answer">${block(a.text)}</div>` : ''}
         ${a.credit ? `<p class="muted">${esc(a.credit)}</p>` : ''}`);
+    }
+
+    if (a.type === 'bullets') {
+      slide(kicker, `<h2>${esc(a.title)}</h2>${a.lead ? `<p class="muted">${rich(a.lead)}</p>` : ''}
+        <ol class="objectives">${a.bullets.map((b: string) => `<li>${rich(b)}</li>`).join('')}</ol>`);
     }
 
     if (a.type === 'restaurant') {
       slide(kicker, `<h2>${rich(a.news)}</h2>
         <p>Every student managed one real fast-food restaurant, in New Jersey (minimum wage raised from $4.25 to $5.05) or in Pennsylvania (no change), and decided how many employees to have in November.</p>
         ${live ? `<p class="label">What the class decided (average employees per restaurant)</p>${stateTable(summariseRestaurant(a, live).rows, 'November (plans)')}` : ''}
-        ${a.classTakeaway ? `<p class="muted">${rich(classTakeawayOf(a, live ? summariseRestaurant(a, live).cut : true))}</p>` : ''}`);
+        ${a.classTakeaway ? `<div class="muted">${block(classTakeawayOf(a, live ? summariseRestaurant(a, live).cut : true))}</div>` : ''}`);
       slide(kicker, `<h2>What really happened</h2>
         <p class="label">All 410 restaurants of the study (average employees per restaurant, full-time equivalents)</p>
         ${stateTable(realRows(), 'November 1992')}
-        ${a.takeaway ? `<div class="answer"><p class="label">What it shows</p><p>${rich(a.takeaway)}</p></div>` : ''}
+        ${a.takeaway ? `<div class="answer"><p class="label">What it shows</p>${block(a.takeaway)}</div>` : ''}
         <p class="muted">Source: Card and Krueger (1994), American Economic Review, Table 3.</p>`);
     }
 
     if (a.type === 'chart') {
       slide(kicker, `<h2>${esc(a.title)}</h2>${barChartSvg(a as any)}
-        ${a.takeaway ? `<div class="answer"><p class="label">What it shows</p><p>${rich(a.takeaway)}</p></div>` : ''}
+        ${a.takeaway ? `<div class="answer"><p class="label">What it shows</p>${block(a.takeaway)}</div>` : ''}
         ${a.source ? `<p class="muted">Source: ${esc(a.source)}</p>` : ''}`);
     }
 
@@ -191,7 +204,7 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
       const called = answers.filter((v) => v === 0).length;
       slide(kicker, `<h2>${rich(a.text)}</h2>
         ${answers.length ? `<p class="big">${called} of ${answers.length}</p><p class="muted">students in class had a birthday with a number from 1 to ${a.cutoff} and would have been called up</p>` : ''}
-        ${a.takeaway ? `<div class="answer"><p class="label">What it shows</p><p>${rich(a.takeaway)}</p></div>` : ''}`);
+        ${a.takeaway ? `<div class="answer"><p class="label">What it shows</p>${block(a.takeaway)}</div>` : ''}`);
     }
 
     if (a.type === 'table') {
@@ -208,7 +221,7 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
         <p>Everyone guessed twice. Before the second guess, only phones whose first guess was above the bar
           (${a.bar === 'median' ? 'the class median' : formatNumber(a.bar)}) showed: “${rich(a.hint)}”</p>
         ${live ? barTable(a, live) : ''}</div></div>
-        ${a.takeaway ? `<div class="answer"><p class="label">What it shows</p><p>${rich(a.takeaway)}${a.truth ? ` <span class="muted">True value: ${esc(a.truth.label)}.</span>` : ''}</p></div>` : ''}`);
+        ${a.takeaway ? `<div class="answer"><p class="label">What it shows</p>${block(a.takeaway)}${a.truth ? `<p class="muted">True value: ${esc(a.truth.label)}.</p>` : ''}</div>` : ''}`);
       continue;
     }
 
@@ -218,7 +231,7 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
         <p>Everyone guessed twice. Before the second guess, only the group “${esc(a.splitOptions[a.hintOption])}” saw a hint: “${rich(a.hint)}”</p>
         ${live ? changeTable(a, live) : ''}
         ${a.truth || a.takeaway ? `<div class="answer"><p class="label">What it shows</p>
-          <p>${rich(a.takeaway ?? '')}${a.truth ? ` <span class="muted">True value: ${esc(a.truth.label)}.</span>` : ''}</p></div>` : ''}`);
+          ${block(a.takeaway)}${a.truth ? `<p class="muted">True value: ${esc(a.truth.label)}.</p>` : ''}</div>` : ''}`);
       continue;
     }
 
@@ -237,7 +250,7 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
         : groups && groups[0].n ? `<p class="big">${formatNumber(groups[0].median!)}</p><p class="muted">class median, ${groups[0].n} answers</p>` : '';
       slide(kicker, `<h2>${rich(a.stageText)}</h2>${boxes}
         ${a.truth || a.takeaway ? `<div class="answer"><p class="label">${a.truth ? 'Answer' : 'What it shows'}</p>
-          <p>${a.truth ? `<strong>${esc(a.truth.label)}</strong>${a.takeaway ? '. ' : ''}` : ''}${rich(a.takeaway ?? '')}</p></div>` : ''}`);
+          ${a.truth ? `<p><strong>${esc(a.truth.label)}</strong></p>` : ''}${block(a.takeaway)}</div>` : ''}`);
     }
 
     if (a.type === 'choice') {
@@ -253,7 +266,7 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
       slide(`${kicker} · ${a.question}${a.items.length > 1 ? ` · ${i + 1}/${a.items.length}` : ''}`,
         `<h2>${rich(it.text)}</h2><ul class="options">${list}</ul>
         ${it.correct !== null || it.explanation ? `<div class="answer"><p class="label">${it.correct !== null ? 'Correct answer' : 'What it shows'}</p>
-          <p>${it.correct !== null ? `<strong>${a.letters ? letter(it.correct) + '. ' : ''}${esc(options[it.correct])}</strong>` : ''}${it.correct !== null && it.explanation ? ' — ' : ''}${esc(it.explanation ?? '')}</p></div>` : ''}
+          ${it.correct !== null ? `<p><strong>${a.letters ? letter(it.correct) + '. ' : ''}${esc(options[it.correct])}</strong></p>` : ''}${block(it.explanation)}</div>` : ''}
         ${it.source ? `<p class="muted">Source: ${esc(it.source)}</p>` : ''}
         ${n ? `<p class="muted">${n} answers in class</p>` : ''}`);
     }
@@ -261,7 +274,7 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
     if (a.type === 'prompt') {
       slide(`${kicker}${a.mode ? ` · ${MODES[a.mode] ?? ''}` : ''}`,
         `<h2>${rich(a.text)}</h2>${img(session.images[a.revealImage ?? a.image])}
-        ${a.reveal ? `<div class="answer"><p class="label">${esc(a.revealTitle ?? 'Answer')}</p><p>${rich(a.reveal)}</p></div>` : ''}`);
+        ${a.reveal ? `<div class="answer"><p class="label">${esc(a.revealTitle ?? 'Answer')}</p>${block(a.reveal)}</div>` : ''}`);
     }
   }
 

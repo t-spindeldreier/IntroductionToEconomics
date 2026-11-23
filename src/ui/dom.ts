@@ -41,6 +41,16 @@ export function rich(text: string): Node[] {
   return text.split('**').map((part, i) => (i % 2 ? h('strong', null, part) : document.createTextNode(part)));
 }
 
+/**
+ * A session text as one paragraph, or, if it has lines that start with "- ",
+ * as a list of bullet points (one per line).
+ */
+export function points(text: unknown, cls = ''): HTMLElement {
+  const lines = String(text ?? '').split('\n').map((l) => l.trim()).filter(Boolean);
+  if (!lines.some((l) => l.startsWith('- '))) return h('p', { class: cls || null }, rich(String(text ?? '')));
+  return h('ul', { class: `points ${cls}`.trim() }, lines.map((l) => h('li', null, rich(l.replace(/^- /, '')))));
+}
+
 export function replaceContent(el: Element, ...children: Child[]): void {
   el.replaceChildren();
   append(el, children);

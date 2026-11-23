@@ -2,7 +2,7 @@
 // then the class's decisions, the real numbers, and the managers who came closest.
 
 import { S } from '../../strings';
-import { h, rich } from '../../ui/dom';
+import { h, points, rich } from '../../ui/dom';
 import { nickname } from '../../core/nicknames';
 import { answerCount, type StageEnv, type StageViewFn } from '../../stage/env';
 import { ARM_COLOURS } from '../../stage/plots';
@@ -72,7 +72,7 @@ const didCard = (rows: StateRow[], text: string | undefined, extra: Node | null 
   h('div', { class: 'answer-card compact' },
     h('p', { class: 'answer-label' }, S.njMinusPa),
     h('p', { class: 'answer-main' }, `${signed(rows[0].change)} − (${signed(rows[1].change)}) = ${signed(didOf(rows))} ${S.jobsPerRestaurant}`),
-    text ? h('p', { class: 'answer-text' }, rich(text)) : null, extra);
+    text ? points(text, 'answer-text') : null, extra);
 
 export const restaurantStage: StageViewFn = (env) => {
   const a = env.activity;

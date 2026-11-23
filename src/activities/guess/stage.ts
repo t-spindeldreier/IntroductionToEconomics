@@ -2,7 +2,7 @@
 // shown: nothing here may hint at the two versions before the "versions" phase.
 
 import { S } from '../../strings';
-import { h, rich } from '../../ui/dom';
+import { h, points, rich } from '../../ui/dom';
 import { formatNumber } from '../../core/stats';
 import type { Activity } from '../../core/types';
 import { answerCount, type StageEnv, type StageViewFn } from '../../stage/env';
@@ -48,7 +48,7 @@ export const guessStage: StageViewFn = (env) => {
           band ? h('div', { class: 'answer-card compact' },
             h('p', { class: 'answer-label' }, S.jumpLabel),
             h('p', { class: 'answer-main' }, signed(s.jump, formatNumber)),
-            a.takeaway ? h('p', { class: 'answer-text' }, rich(a.takeaway)) : null,
+            a.takeaway ? points(a.takeaway, 'answer-text') : null,
             a.truth ? h('p', { class: 'muted' }, `${S.trueValue}: ${a.truth.label}`) : null) : null)));
   }
 
@@ -70,7 +70,7 @@ export const guessStage: StageViewFn = (env) => {
       phase === 'did' && treated && control ? h('div', { class: 'answer-card compact' },
         h('p', { class: 'answer-label' }, S.didLabel),
         h('p', { class: 'answer-main' }, `${signed(treated.change, formatNumber)} − (${signed(control.change, formatNumber)}) = ${signed(did, formatNumber)}`),
-        a.takeaway ? h('p', { class: 'answer-text' }, rich(a.takeaway)) : null)
+        a.takeaway ? points(a.takeaway, 'answer-text') : null)
         : h('p', { class: 'plot-note muted' }, S.mediansBoth));
   }
 
@@ -100,6 +100,6 @@ export const guessStage: StageViewFn = (env) => {
         h('p', { class: 'muted' }, `${S.median} · ${S.answers(g.n)}`)))),
     dotPlot(groups, a.axis, phase === 'truth' ? a.truth : null),
     last && a.takeaway
-      ? h('div', { class: 'answer-card compact' }, h('p', { class: 'answer-text' }, rich(a.takeaway)))
+      ? h('div', { class: 'answer-card compact' }, points(a.takeaway, 'answer-text'))
       : h('p', { class: 'plot-note muted' }, '▏ = ', S.median, a.axis.scale === 'log' ? ' · log scale' : ''));
 };

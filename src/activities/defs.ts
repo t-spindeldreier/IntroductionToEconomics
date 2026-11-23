@@ -8,7 +8,7 @@ import type { ActivityDef, PhoneView } from '../core/types';
 import { guessDef } from './guess/def';
 import { choiceDef } from './choice/def';
 import { promptDef } from './prompt/def';
-import { lobbyDef, podiumDef, endDef, introDef, pictureDef, sectionDef } from './simple/def';
+import { lobbyDef, podiumDef, endDef, introDef, bulletsDef, pictureDef, sectionDef } from './simple/def';
 import { tableDef } from './table/def';
 import { chartDef } from './chart/def';
 import { lotteryDef } from './lottery/def';
@@ -22,6 +22,7 @@ export const defs: Record<string, ActivityDef> = {
   table: tableDef,
   picture: pictureDef,
   intro: introDef,
+  bullets: bulletsDef,
   chart: chartDef,
   lottery: lotteryDef,
   restaurant: restaurantDef,

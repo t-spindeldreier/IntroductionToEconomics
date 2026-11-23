@@ -2,7 +2,7 @@
 // the explanation, then (for scored questions) the top 5.
 
 import { S } from '../../strings';
-import { h } from '../../ui/dom';
+import { h, points } from '../../ui/dom';
 import { countOptions } from '../../core/stats';
 import { nickname } from '../../core/nicknames';
 import { msLeft } from '../../core/timer';
@@ -55,7 +55,7 @@ export const choiceStage: StageViewFn = (env) => {
               h('span', { class: 'split-arm' }, `${S.version} ${arm.label}`),
               h('div', { class: 'bar-fill', style: `width:${share(arm.counts[k], arm.n) * 0.6}%;background:${ARM_COLOURS[i]}` }),
               h('span', { class: 'bar-count' }, `${share(arm.counts[k], arm.n)}%`))))))),
-      a.takeaway ? h('div', { class: 'answer-card compact' }, h('p', { class: 'answer-text' }, rich(a.takeaway))) : null);
+      a.takeaway ? h('div', { class: 'answer-card compact' }, points(a.takeaway, 'answer-text')) : null);
   }
 
   if (phase === 'reveal') {
@@ -66,8 +66,8 @@ export const choiceStage: StageViewFn = (env) => {
       correct !== null ? h('div', { class: 'answer-card' },
         h('p', { class: 'answer-label' }, S.correctAnswer),
         h('p', { class: 'answer-main' }, a.letters ? `${String.fromCharCode(65 + correct)}. ` : '', options[correct]),
-        item.explanation ? h('p', { class: 'answer-text' }, item.explanation) : null)
-        : item.explanation ? h('div', { class: 'answer-card compact' }, h('p', { class: 'answer-text' }, item.explanation)) : null,
+        item.explanation ? points(item.explanation, 'answer-text') : null)
+        : item.explanation ? h('div', { class: 'answer-card compact' }, points(item.explanation, 'answer-text')) : null,
       optionBars(options, counts, correct, a.letters),
       item.source ? h('p', { class: 'source muted' }, `${S.source}: ${item.source}`) : null);
   }

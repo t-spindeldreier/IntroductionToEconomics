@@ -121,7 +121,7 @@ export const choiceDef: ActivityDef = {
       if (typeof item !== 'object' || item === null) return iv.err('must have a text');
       iv.only(item, ['text', 'correct', 'explanation', 'source', 'options']);
       iv.text(item, 'text', { required: true, max: 300 });
-      iv.text(item, 'explanation', { max: 200 });
+      iv.text(item, 'explanation', { max: 300 });
       iv.text(item, 'source', { max: 200 });
       if (item.options !== undefined && !validOptions(item.options)) iv.at('options').err('must be a list of 2 to 8 short texts');
       const options = validOptions(item.options) ? item.options : validOptions(a.options) ? a.options : null;

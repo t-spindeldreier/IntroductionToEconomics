@@ -1,5 +1,5 @@
 import { S } from '../../strings';
-import { h, rich } from '../../ui/dom';
+import { h, points, rich } from '../../ui/dom';
 import { modePill } from '../../ui/pill';
 import type { PhoneViewFn } from '../../phone/env';
 
@@ -11,5 +11,5 @@ export const promptPhone: PhoneViewFn = (view) =>
     view.phase === 'reveal'
       ? h('div', { class: 'reveal-text' },
         h('p', { class: 'answer-label' }, String(view.revealTitle ?? S.modelAnswer)),
-        h('p', null, rich(String(view.reveal))))
+        points(view.reveal))
       : null);

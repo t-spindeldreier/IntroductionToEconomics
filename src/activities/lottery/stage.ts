@@ -1,5 +1,5 @@
 import { S } from '../../strings';
-import { h, rich } from '../../ui/dom';
+import { h, points, rich } from '../../ui/dom';
 import { countOptions } from '../../core/stats';
 import { answerCount, type StageViewFn } from '../../stage/env';
 import { optionBars } from '../../stage/plots';
@@ -22,5 +22,5 @@ export const lotteryStage: StageViewFn = (env) => {
     h('p', { class: 'kicker' }, rich(a.text)),
     h('h1', { class: 'headline' }, S.lotteryHeadline(counts[0], responses.length, share)),
     optionBars([S.calledUp(a.cutoff), S.notCalled(a.cutoff)], counts, null, false),
-    a.takeaway ? h('div', { class: 'answer-card compact' }, h('p', { class: 'answer-text' }, rich(a.takeaway))) : null);
+    a.takeaway ? h('div', { class: 'answer-card compact' }, points(a.takeaway, 'answer-text')) : null);
 };

@@ -207,6 +207,7 @@ export const S = {
     table: 'Table',
     picture: 'Picture',
     intro: 'Intro',
+    bullets: 'List',
     chart: 'Chart',
     lottery: 'Birthday lottery',
     restaurant: 'Restaurant game',
