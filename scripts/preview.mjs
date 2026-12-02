@@ -68,6 +68,13 @@ try {
     const name = hint.replace('next: ', '').replace(/[^a-z0-9]+/gi, '-');
     await stage.screenshot({ path: `${OUT}/${String(++n).padStart(2, '0')}-then-${name}.png` });
     if (hint.includes('end of session')) break;
+    // The cutoff plot can be narrowed by hand: save that screen too.
+    if (await stage.locator('.rd-plot').count()) {
+      await stage.keyboard.press('ArrowDown');
+      await stage.keyboard.press('ArrowDown');
+      await stage.keyboard.press('ArrowDown');
+      await stage.screenshot({ path: `${OUT}/${String(n).padStart(2, '0')}b-window-narrowed.png` });
+    }
     await stage.keyboard.press('ArrowRight');
     await stage.waitForFunction((before) => document.querySelector('.next-hint')?.textContent?.trim() !== before || false, hint, { timeout: 5000 }).catch(() => {});
   }

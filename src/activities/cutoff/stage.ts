@@ -14,7 +14,9 @@ import { modePill } from '../../ui/pill';
 import { CUTOFF, HIGHEST, LOWEST, MAX_WINDOW, NEAR, REAL_ABOVE, REAL_BELOW, REAL_JUMP, STEP, compareSides, studentsOf, type Side, type Student } from './def';
 
 const INK = '#16181d';
-const W = 1600, H = 440, LEFT = 190, RIGHT = 40, MID = 200;
+const W = 1600, H = 440, LEFT = 190, RIGHT = 40, TOP = 80, BOTTOM = 370;
+const JUMP = '#b3261e';
+const signed = (x: number) => `${x > 0 ? '+' : x < 0 ? '−' : ''}${Math.abs(x)}`;
 const COLUMNS = (HIGHEST - LOWEST) / STEP;
 const columnOf = (score: number) => Math.min(COLUMNS - 1, Math.floor((score - LOWEST) / STEP));
 const xOf = (score: number) => LEFT + ((score - LOWEST) / (HIGHEST - LOWEST)) * (W - LEFT - RIGHT);
@@ -27,42 +29,55 @@ let dragging = false;
 
 function plot(students: Student[], window: number): SVGElement {
   const root = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'rd-plot', role: 'img', 'aria-label': S.rdPlotLabel });
+  const yOf = (share: number) => BOTTOM - (share / 100) * (BOTTOM - TOP);
+  const all = window >= MAX_WINDOW;
   // The window: only students inside it are compared.
-  root.append(svg('rect', { x: xOf(CUTOFF - window), y: 8, width: xOf(CUTOFF + window) - xOf(CUTOFF - window), height: H - 66,
+  root.append(svg('rect', { x: xOf(CUTOFF - window), y: TOP - 22, width: xOf(CUTOFF + window) - xOf(CUTOFF - window), height: BOTTOM - TOP + 44,
     fill: '#fff6d6', stroke: '#c9a227', 'stroke-width': 3, rx: 12 }));
   for (const edge of [CUTOFF - window, CUTOFF + window]) {
-    root.append(svg('rect', { x: xOf(edge) - 9, y: MID - 40, width: 18, height: 80, rx: 9, fill: '#c9a227' }));
+    root.append(svg('rect', { x: xOf(edge) - 9, y: (TOP + BOTTOM) / 2 - 40, width: 18, height: 80, rx: 9, fill: '#c9a227' }));
   }
-  root.append(svg('line', { x1: LEFT - 20, x2: W - RIGHT + 10, y1: MID, y2: MID, stroke: INK, 'stroke-width': 3 }));
+  for (const share of [0, 50, 100]) {
+    root.append(
+      svg('line', { x1: LEFT - 20, x2: W - RIGHT + 10, y1: yOf(share), y2: yOf(share), stroke: INK, 'stroke-width': share === 0 ? 3 : 1, opacity: share === 0 ? 1 : 0.25 }),
+      svg('text', { x: LEFT - 34, y: yOf(share) + 10, 'text-anchor': 'end', 'font-size': 28, fill: INK }, `${share}%`));
+  }
+  root.append(svg('text', { x: 12, y: TOP - 34, 'font-size': 28, 'font-weight': 700, fill: INK }, S.shareWhoEnrol));
   for (let score = LOWEST; score <= HIGHEST; score += 15) {
-    root.append(svg('text', { x: xOf(score), y: H - 14, 'text-anchor': 'middle', 'font-size': 30, fill: INK }, String(score)));
+    root.append(svg('text', { x: xOf(score), y: H - 12, 'text-anchor': 'middle', 'font-size': 28, fill: INK }, String(score)));
   }
-  root.append(
-    svg('text', { x: LEFT - 30, y: MID - 70, 'text-anchor': 'end', 'font-size': 30, 'font-weight': 700, fill: INK }, S.enrolShort),
-    svg('text', { x: LEFT - 30, y: MID + 90, 'text-anchor': 'end', 'font-size': 30, 'font-weight': 700, fill: INK }, S.doNotEnrolShort));
+  root.append(svg('line', { x1: xOf(CUTOFF), x2: xOf(CUTOFF), y1: TOP - 30, y2: BOTTOM + 22, stroke: INK, 'stroke-width': 4, 'stroke-dasharray': '14 10' }));
 
-  // One dot per student, in columns of five points: enrolling above the line, not enrolling below.
-  const columns = new Map<number, { up: number; down: number }>();
-  const tallest = Math.max(1, ...[...students.reduce((m, s) => {
-    const k = `${columnOf(s.score)}${s.enrols}`;
-    return m.set(k, (m.get(k) ?? 0) + 1);
-  }, new Map<string, number>()).values()]);
-  const gap = Math.min(34, (MID - 40) / tallest), r = Math.min(14, gap / 2 - 1);
-  for (const s of [...students].sort((p, q) => p.score - q.score)) {
-    const col = columnOf(s.score);
-    const stack = columns.get(col) ?? { up: 0, down: 0 };
-    columns.set(col, stack);
-    const k = s.enrols ? stack.up++ : stack.down++;
-    const inside = Math.abs(s.score + 0.5 - CUTOFF) <= window || window >= MAX_WINDOW;
-    const colour = ARM_COLOURS[s.score >= CUTOFF ? 1 : 0];
-    const dot = svg('circle', { cx: xOf(LOWEST + col * STEP + STEP / 2), cy: MID + (s.enrols ? -1 : 1) * (gap * (k + 0.5) + 8), r,
-      fill: s.enrols ? colour : '#fff', stroke: colour, 'stroke-width': 4, opacity: inside ? 1 : 0.18 });
-    dot.append(svg('title', {}, `${s.score}: ${s.enrols ? S.enrolShort : S.doNotEnrolShort}`));
+  // One dot per band of five points: the share of its students who enrol.
+  for (let col = 0; col < COLUMNS; col++) {
+    const group = students.filter((s) => columnOf(s.score) === col);
+    if (!group.length) continue;
+    const low = LOWEST + col * STEP, right = low >= CUTOFF;
+    const enrolled = group.filter((s) => s.enrols).length;
+    const inside = all || (right ? low + STEP <= CUTOFF + window : low >= CUTOFF - window);
+    const dot = svg('circle', { cx: xOf(low + STEP / 2), cy: yOf((100 * enrolled) / group.length), r: Math.min(22, 9 + 3 * Math.sqrt(group.length)),
+      fill: ARM_COLOURS[right ? 1 : 0], stroke: '#fff', 'stroke-width': 3, opacity: inside ? 1 : 0.2 });
+    dot.append(svg('title', {}, `${low}–${low + STEP - 1}: ${S.enrolledOf(enrolled, group.length)}`));
     root.append(dot);
   }
+
+  // The average on each side inside the window, and the jump between the two at the cutoff.
+  const c = compareSides(students, window);
+  const line = (side: Side, from: number, to: number, i: number) => {
+    if (side.share !== null) root.append(svg('line', { x1: xOf(from), x2: xOf(to), y1: yOf(side.share), y2: yOf(side.share),
+      stroke: ARM_COLOURS[i], 'stroke-width': 8, 'stroke-linecap': 'round', opacity: 0.85 }));
+  };
+  line(c.below, CUTOFF - window, CUTOFF, 0);
+  line(c.above, CUTOFF, CUTOFF + window, 1);
+  if (c.below.share !== null && c.above.share !== null && c.jump !== null) {
+    root.append(
+      svg('line', { x1: xOf(CUTOFF), x2: xOf(CUTOFF), y1: yOf(c.below.share), y2: yOf(c.above.share), stroke: JUMP, 'stroke-width': 10 }),
+      svg('text', { x: xOf(CUTOFF) - 18, y: Math.min(yOf(c.below.share), yOf(c.above.share)) - 22, 'text-anchor': 'end', 'font-size': 34, 'font-weight': 800,
+        fill: JUMP, stroke: '#fff6d6', 'stroke-width': 8, 'paint-order': 'stroke' }, `${S.theJump}: ${signed(c.jump)}`));
+  }
   root.append(
-    svg('line', { x1: xOf(CUTOFF), x2: xOf(CUTOFF), y1: 0, y2: H - 54, stroke: INK, 'stroke-width': 5, 'stroke-dasharray': '14 10' }),
-    svg('text', { x: xOf(CUTOFF) + 16, y: 42, 'font-size': 30, 'font-weight': 700, fill: INK }, S.loanFrom(CUTOFF)));
+    svg('text', { x: xOf(CUTOFF) - 16, y: TOP - 34, 'text-anchor': 'end', 'font-size': 28, 'font-weight': 700, fill: ARM_COLOURS[0] }, S.noLoanSide),
+    svg('text', { x: xOf(CUTOFF) + 16, y: TOP - 34, 'font-size': 28, 'font-weight': 700, fill: ARM_COLOURS[1] }, S.loanFrom(CUTOFF)));
   return root;
 }
 
@@ -81,7 +96,7 @@ function body(students: Student[], window: number, takeaway: string | undefined,
         card(1, all ? S.allAboveCutoff : S.aboveWithin(window), c.above),
         h('div', { class: 'median-card rd-jump' },
           h('p', { class: 'version-label' }, S.theJump),
-          h('p', { class: 'median-value' }, c.jump === null ? '–' : `${c.jump > 0 ? '+' : c.jump < 0 ? '−' : ''}${Math.abs(c.jump)}`),
+          h('p', { class: 'median-value' }, c.jump === null ? '–' : signed(c.jump)),
           h('p', { class: 'muted' }, S.jumpUnit)))),
     h('div', { class: 'rd-plot-box' }, plot(students, window)),
     h('p', { class: 'plot-note muted' }, S.rdHint(window)),
@@ -166,7 +181,7 @@ export const cutoffStage: StageViewFn = (env: StageEnv) => {
     return h('div', { class: 'view' },
       h('h1', { class: 'headline' }, S.rdRealHeadline),
       h('div', { class: 'rd-real-row' },
-        pair(S.inThisRoom, share(c.below), share(c.above), c.jump === null ? '–' : `${c.jump > 0 ? '+' : c.jump < 0 ? '−' : ''}${Math.abs(c.jump)}`, S.withinPoints(c.below.n + c.above.n, NEAR)),
+        pair(S.inThisRoom, share(c.below), share(c.above), c.jump === null ? '–' : signed(c.jump), S.withinPoints(c.below.n + c.above.n, NEAR)),
         pair(S.inChile, `${REAL_BELOW}%`, `${REAL_ABOVE}%`, `+${REAL_JUMP}`, S.solisSource)),
       a.realTakeaway ? h('div', { class: 'answer-card compact' }, points(a.realTakeaway, 'answer-text')) : null);
   }
