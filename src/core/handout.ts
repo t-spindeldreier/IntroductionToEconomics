@@ -15,6 +15,7 @@ import { armOf } from './identity';
 import { scatterSvg, summariseBar } from './scatter';
 import { barChartSvg } from './chart';
 import { classTakeawayOf, didOf, realRows, summariseRestaurant, type StateRow } from '../activities/restaurant/def';
+import { RATING_MAX } from '../activities/simple/def';
 import { summariseChange, summariseGuess, part1Text, signed } from '../activities/guess/def';
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -189,7 +190,7 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
       slide(kicker, `<h2>What really happened</h2>
         <p class="label">All 410 restaurants of the study (average employees per restaurant, full-time equivalents)</p>
         ${stateTable(realRows(), 'November 1992')}
-        ${a.takeaway ? `<div class="answer"><p class="label">What it shows</p>${block(a.takeaway)}</div>` : ''}
+        ${a.takeaway || a.didTakeaway ? `<div class="answer"><p class="label">What it shows</p>${a.takeaway ? block(a.takeaway) : ''}${a.didTakeaway ? block(a.didTakeaway) : ''}</div>` : ''}
         <p class="muted">Source: Card and Krueger (1994), American Economic Review, Table 3.</p>`);
     }
 
@@ -323,6 +324,19 @@ export function examBankHtml(session: Session, live: LiveData, code: string): st
         ${options.map((o, k) => `<tr><td>${k === it.correct ? '✓ ' : ''}${esc(o)}</td><td>${pct(counts[k], answers.length)}</td>
           ${split ? split.map((s) => `<td>${pct(s.counts[k], s.n)}</td>`).join('') : ''}</tr>`).join('')}</table>`);
     }
+  }
+  // The rating from the thank-you screen: never on the projector, only here and in the CSV file.
+  for (const frame of session.frames) {
+    const a = session.activities[frame.id];
+    if (frame.type !== 'end' || !a.rating) continue;
+    const answers = live.responses(frame.key).map((r) => r.v);
+    const n = Number(RATING_MAX);
+    const counts = countOptions(answers, n);
+    const mean = answers.length ? (answers.reduce((s, v) => s + v + 1, 0) / answers.length).toFixed(1) : '–';
+    parts.push(`<h2>Rating at the end</h2><p class="q">${rich(a.rating)}</p>
+      <table><tr><th>Rating (1 = worst, ${n} = best)</th><th>Answers</th><th>Share</th></tr>
+      ${counts.map((c, k) => `<tr><td>${k + 1}</td><td>${c}</td><td>${pct(c, answers.length)}</td></tr>`).join('')}</table>
+      <p class="muted">${answers.length} answers · average ${mean}</p>`);
   }
   return page(`${session.title} · exam question bank`, `<div class="doc">${parts.join('\n')}</div>`);
 }

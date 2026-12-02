@@ -75,6 +75,9 @@ export function fakeAnswer(a: Activity, frame: Frame, open: OpenWindow, pid: str
   // birthday lottery: 195 of 366 birthdays were called up
   if (a.type === 'lottery') return { delayMs, v: rand() < 195 / 366 ? 0 : 1 };
 
+  // the rating on the thank-you screen: mostly 4 and 5
+  if (a.type === 'end') return { delayMs, v: Math.min((open.n ?? 5) - 1, 1 + Math.floor(Math.sqrt(rand()) * 4)) };
+
   // choice
   const n = open.n ?? 2;
   const correct: number | null = a.items[frame.item ?? 0].correct;

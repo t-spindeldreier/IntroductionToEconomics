@@ -1,5 +1,6 @@
 // The restaurant game on the projector: a map with one dot per manager, the news,
-// then the class's decisions, the real numbers, and the managers who came closest.
+// then the class's decisions, the real numbers, the difference in differences of both,
+// and the managers who came closest.
 
 import { S } from '../../strings';
 import { h, points, rich } from '../../ui/dom';
@@ -68,11 +69,15 @@ function table(rows: StateRow[], afterLabel: string): HTMLElement {
       h('td', null, one(r.before)), h('td', null, one(r.after)), h('td', { class: 'change-cell' }, signed(r.change))))));
 }
 
-const didCard = (rows: StateRow[], text: string | undefined, extra: Node | null = null) =>
+/** The text under a table. The two changes are not subtracted here: that is the did slide. */
+const noteCard = (text: string | undefined, extra: Node | null = null) =>
+  (text || extra ? h('div', { class: 'answer-card compact' }, text ? points(text, 'answer-text') : null, extra) : null);
+
+const didCard = (label: string, rows: StateRow[], text?: string) =>
   h('div', { class: 'answer-card compact' },
-    h('p', { class: 'answer-label' }, S.njMinusPa),
+    h('p', { class: 'answer-label' }, label),
     h('p', { class: 'answer-main' }, `${signed(rows[0].change)} − (${signed(rows[1].change)}) = ${signed(didOf(rows))} ${S.jobsPerRestaurant}`),
-    text ? points(text, 'answer-text') : null, extra);
+    text ? points(text, 'answer-text') : null);
 
 export const restaurantStage: StageViewFn = (env) => {
   const a = env.activity;
@@ -95,14 +100,23 @@ export const restaurantStage: StageViewFn = (env) => {
     return h('div', { class: 'view' },
       h('h1', { class: 'headline' }, S.classDecided),
       table(s.rows, S.nov1992Plan),
-      didCard(s.rows, classTakeawayOf(a, s.cut)));
+      noteCard(classTakeawayOf(a, s.cut)));
   }
   if (phase === 'real') {
     const real = realRows();
     return h('div', { class: 'view' },
       h('h1', { class: 'headline' }, S.reallyHappened),
       table(real, S.nov1992),
-      didCard(real, a.takeaway, h('p', { class: 'muted' }, `${S.youExpected}: ${signed(s.did)}`)));
+      noteCard(a.takeaway, s.rows[0].change === null ? null
+        : h('p', { class: 'muted' }, S.youPlannedNJ(signed(s.rows[0].change), signed(real[0].change)))));
+  }
+  if (phase === 'did') {
+    const real = realRows();
+    return h('div', { class: 'view' },
+      h('h1', { class: 'headline' }, S.changeMinusChange),
+      h('p', { class: 'kicker' }, S.changeMinusChangeSub),
+      s.did === null ? null : didCard(S.yourPlans, s.rows),
+      didCard(S.realRestaurants(real[0].n + real[1].n), real, a.didTakeaway));
   }
   // best: the managers whose plan was closest to what their real restaurant did
   return h('div', { class: 'view' },

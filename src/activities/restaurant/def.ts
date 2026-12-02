@@ -11,8 +11,13 @@
 //   classTakeaway       under the class's decisions, if New Jersey managers cut jobs
 //   classTakeawayNoCut  the same, if they did not (default: classTakeaway)
 //   takeaway            one or two sentences under the real numbers
+//   didTakeaway         under the difference in differences
 //
-// Phases: assign, news, open, closed, class, real, best.
+// Phases: assign, news, open, closed, class, real, did, best.
+//
+// class and real show the numbers per state and nothing more. The subtraction of the
+// two changes is a slide of its own (did), so that a session can first ask why it is
+// needed: { activity: burger, phases: [did] } may come many steps later.
 //
 // Who gets which restaurant: students are taken in the order in which they joined
 // and dealt alternately to New Jersey and Pennsylvania, each time the next restaurant
@@ -85,7 +90,8 @@ export function summariseRestaurant(a: Activity, live: Pick<LiveData, 'responses
   const rows = by.map((g, i) => row(STATES[i], g.before.length, mean(g.before), mean(g.after)));
   closest.sort((x, y) => x.off - y.off || x.at - y.at);
   const did = didOf(rows);
-  return { rows, did, closest, cut: did !== null && did <= -0.3 };
+  const nj = rows[0].change;
+  return { rows, did, closest, cut: nj !== null && nj <= -0.3 };
 }
 
 /** The text under the class's decisions: it depends on whether New Jersey managers cut jobs. */
@@ -99,22 +105,23 @@ export const restaurantDef: ActivityDef = {
   type: 'restaurant',
 
   validate(a, v) {
-    v.only(a, ['type', 'id', 'intro', 'news', 'question', 'classTakeaway', 'classTakeawayNoCut', 'takeaway']);
+    v.only(a, ['type', 'id', 'intro', 'news', 'question', 'classTakeaway', 'classTakeawayNoCut', 'takeaway', 'didTakeaway']);
     v.text(a, 'intro', { required: true, max: 200 });
     v.text(a, 'news', { required: true, max: 200 });
     v.text(a, 'question', { required: true, max: 200 });
     v.text(a, 'classTakeaway', { max: 500 });
     v.text(a, 'classTakeawayNoCut', { max: 500 });
     v.text(a, 'takeaway', { max: 500 });
+    v.text(a, 'didTakeaway', { max: 500 });
   },
 
   itemCount: () => 0,
-  phases: () => ['assign', 'news', 'open', 'closed', 'class', 'real', 'best'],
+  phases: () => ['assign', 'news', 'open', 'closed', 'class', 'real', 'did', 'best'],
   defaultPhases() {
     return this.phases({} as Activity);
   },
   phaseLabel: (_a, phase) => ({ assign: S.phase.show, news: S.phase.news, open: S.phase.open, closed: S.phase.closed,
-    class: S.phase.revealStep(1, 3), real: S.phase.revealStep(2, 3), best: S.phase.revealStep(3, 3) }[phase] ?? phase),
+    class: S.phase.revealStep(1, 3), real: S.phase.revealStep(2, 3), best: S.phase.revealStep(3, 3), did: S.phase.did }[phase] ?? phase),
   stepLabel: () => S.step.restaurant,
 
   enter({ activity: a, frame, live }) {

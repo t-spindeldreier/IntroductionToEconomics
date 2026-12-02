@@ -112,6 +112,7 @@ try {
   check((await stage.textContent('.answer-main')).includes('+0.6 − (−2.1) = +2.7'), 'the stage shows the real difference in differences');
   await front.getByText('What your restaurant really did').waitFor();
   await front.screenshot({ path: `${OUT}/restaurant-phone-real.png` });
+  await next(); // burger: did
   await next(); // burger: best
   await stage.getByText('Managers of the year').waitFor();
   check((await stage.locator('.top-list li').count()) === 2, 'both managers are ranked by how close their plan was');

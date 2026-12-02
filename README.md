@@ -261,11 +261,15 @@ bar on each side, about a third of each side, the jump between their medians, an
 alternately to the two states in the order in which they joined, so the groups are
 equally large and no two students share a restaurant (up to 100 + 70 students). Fields: `intro`, `news` (the
 headline), `question`, `classTakeaway` (shown if the room's New Jersey managers cut jobs),
-`classTakeawayNoCut` (shown if they did not), `takeaway`. Phases: `assign` (a map with one dot
+`classTakeawayNoCut` (shown if they did not), `takeaway`, `didTakeaway`. Phases: `assign` (a map with one dot
 per manager), `news`, `open` and `closed` (managers decide how many employees to have in
-November), `class` (the room's plans per state and their difference in differences),
-`real` (the same table for the 410 real restaurants, Table 3 of the paper) and `best`
-(the five managers whose plan was closest to what their real restaurant did). The
+November), `class` (the room's plans per state, with the change in each),
+`real` (the same table for the 410 real restaurants, Table 3 of the paper), `did` (the
+difference in differences of the room's plans and of the real restaurants, with
+`didTakeaway`) and `best`
+(the five managers whose plan was closest to what their real restaurant did). The two
+tables do not subtract the changes, so a session can ask why that is needed and show
+`did` later, as a step of its own: `{ activity: burger, phases: [did] }`. The
 restaurant data comes from the public data set on David Card's website; the dots on the
 map are placed at random within the restaurant's region, because the data has no addresses.
 
@@ -290,6 +294,13 @@ the session file.
 **Intro.** `type: intro` is a slide about the course and the tutor: `kicker`, `title`,
 `subtitle`, `bullets` (a short list), and `person: { name, role, bullets, contact }`,
 which is shown on a card.
+
+**Rating at the end.** The built-in step `end` is the thank-you slide. To ask one last
+question there, declare it as an activity: `type: end` with `rating: "How did you like
+this format?"` (and optionally `text` for the heading), and use its id as the last step.
+Every phone then shows the buttons 1 (worst) to 5 (best). The projector shows the
+question and how many have answered, never the answers: those are in the CSV file and
+at the end of the exam question bank, with the average.
 
 **Bullets.** `type: bullets` is a slide with a `title`, an optional `lead` line and a
 numbered list of 2 to 8 `bullets`, for example the learning objectives at the end. It is

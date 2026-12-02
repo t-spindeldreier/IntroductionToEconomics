@@ -155,12 +155,21 @@ export const bulletsDef: ActivityDef = {
   enter: () => ({ view: { type: 'picture' } }), // phones: just "look at the screen"
 };
 
-/** End: thank-you screen; phones show the final rank. */
+/** The rating on the thank-you screen goes from 1 (worst) to this number (best). */
+export const RATING_MAX = 5;
+
+/**
+ * End: thank-you screen; phones show the final rank. With `rating` (a question such
+ * as "How did you like this format?") every phone also gets the buttons 1 to 5.
+ * The answers are never shown on the projector: they are in the CSV file and in the
+ * exam question bank, which only the tutor downloads.
+ */
 export const endDef: ActivityDef = {
   type: 'end',
   validate(a, v) {
-    v.only(a, ['type', 'id', 'text']);
+    v.only(a, ['type', 'id', 'text', 'rating']);
     v.text(a, 'text', { max: 200 });
+    v.text(a, 'rating', { max: 200 });
   },
   itemCount: () => 0,
   phases: () => ['show'],
@@ -168,7 +177,8 @@ export const endDef: ActivityDef = {
   phaseLabel: () => S.phase.end,
   stepLabel: () => S.step.end,
   enter: ({ session, activity, frame, live }) => ({
-    view: { type: 'end', text: activity.text ?? S.thanks },
+    view: { type: 'end', text: activity.text ?? S.thanks, ...(activity.rating ? { key: frame.key, rating: activity.rating } : {}) },
+    ...(activity.rating ? { open: { key: frame.key, type: 'choice', durationMs: null, n: RATING_MAX } } : {}),
     results: boardResults(session, frame.index, live),
   }),
 };

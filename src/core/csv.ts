@@ -51,6 +51,8 @@ export function responsesCsv(x: ExportInput): string {
       const item = a.items[where.item];
       label = (item.options ?? a.options)[r.v] ?? null;
       if (item.correct !== null) correct = r.v === item.correct ? 1 : 0;
+    } else if (a?.type === 'end') {
+      label = String(r.v + 1); // the rating as the student saw it: 1 (worst) to 5 (best)
     }
     rows.push([
       x.code,

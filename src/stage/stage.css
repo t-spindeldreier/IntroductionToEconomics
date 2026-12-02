@@ -105,6 +105,8 @@
 }
 .outline li.now .outline-mark { color: var(--brand); background: #fff; border-color: #fff; }
 .view.end-view { inset: 0; align-items: center; text-align: center; color: #fff; background: var(--brand); }
+.end-question { margin-top: 3vw; font-size: 3vw; font-weight: 700; max-width: 70vw; }
+.end-view .section-subtitle { max-width: 70vw; }
 .stage:has(.section-view) .status-bar, .stage:has(.end-view) .status-bar, .stage:has(.lobby) .status-bar { color: #b9c8db; }
 .stage:has(.lobby) .status-bar .spacer ~ * { color: var(--ink-2); }
 
@@ -221,7 +223,6 @@
 .intro-bullets li::before { content: ''; flex: none; width: 0.9vw; height: 0.9vw; border-radius: 50%; background: #7fb8e6; transform: translateY(-0.15vw); }
 .intro-side { flex: none; width: 38vw; padding: 5vw 4vw 6vw; display: flex; align-items: center; background: rgba(255, 255, 255, 0.07); }
 .person-card { width: 100%; padding: 2.6vw; color: var(--ink); background: #fff; border-radius: 1.6vw; box-shadow: 0 1vw 3vw rgba(0, 0, 0, 0.25); display: flex; flex-direction: column; gap: 0.7vw; }
-.avatar { width: 6.4vw; height: 6.4vw; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; background: var(--blue); font-size: 2.6vw; font-weight: 800; letter-spacing: 0.02em; margin-bottom: 0.6vw; }
 .person-name { font-size: 2.5vw; font-weight: 800; line-height: 1.1; color: var(--brand); }
 .person-role { font-size: 1.7vw; color: var(--ink-2); }
 .person-bullets { margin: 0.8vw 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.5vw; font-size: 1.8vw; }
