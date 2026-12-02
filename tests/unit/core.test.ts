@@ -133,7 +133,7 @@ describe('session files', () => {
     expect(session.frames.at(-1)!.section).toBe(3);
     expect(session.exam.length).toBeGreaterThanOrEqual(8);
     expect(session.activities.quiz.items.map((i: any) => i.correct)).toEqual([2, 0, 1, 3, 2]);
-    expect(session.frames.filter((f) => f.id === 'burger').map((f) => f.phase)).toEqual(['assign', 'news', 'open', 'closed', 'class', 'real', 'best', 'did']);
+    expect(session.frames.filter((f) => f.id === 'burger').map((f) => f.phase)).toEqual(['assign', 'news', 'open', 'closed', 'class', 'real', 'best', 'after', 'within', 'did']);
     // the hint before the first reveal must not say "versions"
     const firstReveal = session.frames.findIndex((f) => f.phase === 'versions');
     expect(nextLabel(session, firstReveal - 1)).toBe('reveal (1 of 3)');

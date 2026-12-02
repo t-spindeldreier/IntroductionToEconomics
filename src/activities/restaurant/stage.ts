@@ -60,13 +60,28 @@ function map(env: StageEnv, news: boolean): HTMLElement {
       h('span', { class: 'swatch', style: `background:${ARM_COLOURS[i]}` }), `${name}: ${S.managers(counts[i])}`))));
 }
 
-function table(rows: StateRow[], afterLabel: string, short = false): HTMLElement {
+type Frame = 'after' | 'within' | 'change';
+const RED = '#b3261e';
+/** A red frame around a block of cells: each cell draws the sides it has on the outside of the block. */
+const sides = (s: string) => `box-shadow:${[...s].map((c) => ({ t: `inset 0 0.35vw 0 ${RED}`, b: `inset 0 -0.35vw 0 ${RED}`,
+  l: `inset 0.35vw 0 0 ${RED}`, r: `inset -0.35vw 0 0 ${RED}` }[c])).join(',')}`;
+/** Which sides the cell in this row and column (0 before, 1 after, 2 change) draws. */
+function frameOf(frame: Frame | undefined, row: number, col: number): string | undefined {
+  const column = (c: number) => (col === c ? sides(row === 0 ? 'tlr' : 'blr') : undefined);
+  if (frame === 'after') return column(1);
+  if (frame === 'change') return column(2);
+  if (frame === 'within' && row === 0 && col < 2) return sides(col === 0 ? 'tbl' : 'tbr');
+  return undefined;
+}
+
+function table(rows: StateRow[], afterLabel: string, short = false, frame?: Frame): HTMLElement {
   return h('table', { class: 'change-table' },
     h('thead', null, h('tr', null, h('th', null), h('th', null, S.feb1992), h('th', null, afterLabel), h('th', null, S.change))),
     h('tbody', null, rows.map((r, i) => h('tr', null,
       h('th', null, h('span', { class: 'swatch', style: `background:${ARM_COLOURS[i]}` }), r.name,
         short ? null : h('span', { class: 'muted' }, ` · ${i === 0 ? S.wageUp : S.wageSame} · ${S.restaurants(r.n)}`)),
-      h('td', null, one(r.before)), h('td', null, one(r.after)), h('td', { class: 'change-cell' }, signed(r.change))))));
+      h('td', { style: frameOf(frame, i, 0) }, one(r.before)), h('td', { style: frameOf(frame, i, 1) }, one(r.after)),
+      h('td', { class: 'change-cell', style: frameOf(frame, i, 2) }, signed(r.change))))));
 }
 
 /** The text under a table. The two changes are not subtracted here: that is the did slide. */
@@ -77,7 +92,7 @@ const noteCard = (text: string | undefined, extra: Node | null = null) =>
 const didPanel = (label: string, rows: StateRow[], afterLabel: string) =>
   h('div', { class: 'did-panel' },
     h('p', { class: 'version-label' }, label),
-    table(rows, afterLabel, true),
+    table(rows, afterLabel, true, 'change'),
     h('p', { class: 'did-sum' }, `${signed(rows[0].change)} − (${signed(rows[1].change)}) = `, h('strong', null, signed(didOf(rows)))),
     h('p', { class: 'muted' }, S.jobsPerRestaurant));
 
@@ -112,11 +127,19 @@ export const restaurantStage: StageViewFn = (env) => {
       noteCard(a.takeaway, s.rows[0].change === null ? null
         : h('p', { class: 'muted' }, S.youPlannedNJ(signed(s.rows[0].change), signed(real[0].change)))));
   }
+  if (phase === 'after' || phase === 'within') {
+    const real = realRows();
+    const [x, y] = phase === 'after' ? [real[0].after, real[1].after] : [real[0].after, real[0].before];
+    return h('div', { class: 'view compare-view' },
+      h('h1', { class: 'headline' }, phase === 'after' ? S.compareAfter : S.compareWithin),
+      table(real, S.nov1992, false, phase),
+      h('p', { class: 'did-sum' }, `${one(x)} − ${one(y)} = `, h('strong', null, signed(Math.round(((x ?? 0) - (y ?? 0)) * 10) / 10)), ` ${S.jobsPerRestaurant}`),
+      noteCard(phase === 'after' ? a.afterTakeaway : a.withinTakeaway));
+  }
   if (phase === 'did') {
     const real = realRows();
     return h('div', { class: 'view did-view' },
       h('h1', { class: 'headline' }, S.changeMinusChange),
-      h('p', { class: 'kicker' }, S.changeMinusChangeSub),
       h('div', { class: 'did-row' },
         s.did === null ? null : didPanel(S.yourPlans, s.rows, S.nov1992Plan),
         didPanel(S.realRestaurants(real[0].n + real[1].n), real, S.nov1992)),

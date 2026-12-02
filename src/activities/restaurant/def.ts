@@ -11,9 +11,13 @@
 //   classTakeaway       under the class's decisions, if New Jersey managers cut jobs
 //   classTakeawayNoCut  the same, if they did not (default: classTakeaway)
 //   takeaway            one or two sentences under the real numbers
-//   didTakeaway         under the difference in differences
+//   afterTakeaway       what is wrong with comparing the two states after the law
+//   withinTakeaway      what is wrong with comparing New Jersey before and after
+//   didTakeaway         under the difference in differences: the assumption
 //
-// Phases: assign, news, open, closed, class, real, did, best.
+// Phases: assign, news, open, closed, class, real, after, within, did, best.
+// after, within and did are the three ways to compare, on the same table of real numbers,
+// with a red frame around the numbers each comparison uses.
 //
 // class and real show the numbers per state and nothing more. The subtraction of the
 // two changes is a slide of its own (did), so that a session can first ask why it is
@@ -105,23 +109,25 @@ export const restaurantDef: ActivityDef = {
   type: 'restaurant',
 
   validate(a, v) {
-    v.only(a, ['type', 'id', 'intro', 'news', 'question', 'classTakeaway', 'classTakeawayNoCut', 'takeaway', 'didTakeaway']);
+    v.only(a, ['type', 'id', 'intro', 'news', 'question', 'classTakeaway', 'classTakeawayNoCut', 'takeaway', 'afterTakeaway', 'withinTakeaway', 'didTakeaway']);
     v.text(a, 'intro', { required: true, max: 200 });
     v.text(a, 'news', { required: true, max: 200 });
     v.text(a, 'question', { required: true, max: 200 });
     v.text(a, 'classTakeaway', { max: 500 });
     v.text(a, 'classTakeawayNoCut', { max: 500 });
     v.text(a, 'takeaway', { max: 500 });
+    v.text(a, 'afterTakeaway', { max: 500 });
+    v.text(a, 'withinTakeaway', { max: 500 });
     v.text(a, 'didTakeaway', { max: 500 });
   },
 
   itemCount: () => 0,
-  phases: () => ['assign', 'news', 'open', 'closed', 'class', 'real', 'did', 'best'],
+  phases: () => ['assign', 'news', 'open', 'closed', 'class', 'real', 'after', 'within', 'did', 'best'],
   defaultPhases() {
     return this.phases({} as Activity);
   },
   phaseLabel: (_a, phase) => ({ assign: S.phase.show, news: S.phase.news, open: S.phase.open, closed: S.phase.closed,
-    class: S.phase.revealStep(1, 3), real: S.phase.revealStep(2, 3), best: S.phase.revealStep(3, 3), did: S.phase.did }[phase] ?? phase),
+    class: S.phase.revealStep(1, 3), real: S.phase.revealStep(2, 3), best: S.phase.revealStep(3, 3), after: S.phase.comparison(1), within: S.phase.comparison(2), did: S.phase.did }[phase] ?? phase),
   stepLabel: () => S.step.restaurant,
 
   enter({ activity: a, frame, live }) {

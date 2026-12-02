@@ -217,6 +217,8 @@
 .change-table .change-cell { color: var(--blue); }
 /* change minus change: both tables again, side by side, each with its subtraction */
 .did-view .headline { font-size: 3vw; }
+.compare-view .headline { font-size: 3vw; }
+.compare-view .did-sum strong { color: #b3261e; }
 .did-row { display: flex; gap: 2.5vw; }
 .did-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.5vw; padding: 1.2vw 1.8vw; background: #fff; border-radius: 1.2vw; }
 .did-panel .change-table { font-size: 1.7vw; }

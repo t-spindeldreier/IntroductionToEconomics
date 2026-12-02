@@ -64,7 +64,7 @@ export const restaurantPhone: PhoneViewFn = (view, env) => {
   }
 
   // After the decision: what you said, and once it is on the projector, what really happened.
-  const showReal = view.phase === 'real' || view.phase === 'best' || view.phase === 'did';
+  const showReal = view.phase === 'real' || view.phase === 'best' || view.phase === 'did' || view.phase === 'after' || view.phase === 'within';
   return h('div', { class: 'card center' },
     answer && view.phase === 'open' ? answerStatus(answer) : null,
     h('p', { class: 'muted' }, `${CHAINS[chain]}, ${STATES[state]}`),

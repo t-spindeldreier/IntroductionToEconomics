@@ -281,15 +281,18 @@ bar on each side, about a third of each side, the jump between their medians, an
 alternately to the two states in the order in which they joined, so the groups are
 equally large and no two students share a restaurant (up to 100 + 70 students). Fields: `intro`, `news` (the
 headline), `question`, `classTakeaway` (shown if the room's New Jersey managers cut jobs),
-`classTakeawayNoCut` (shown if they did not), `takeaway`, `didTakeaway`. Phases: `assign` (a map with one dot
+`classTakeawayNoCut` (shown if they did not), `takeaway`, `afterTakeaway`, `withinTakeaway`, `didTakeaway`. Phases: `assign` (a map with one dot
 per manager), `news`, `open` and `closed` (managers decide how many employees to have in
 November), `class` (the room's plans per state, with the change in each),
-`real` (the same table for the 410 real restaurants, Table 3 of the paper), `did` (the
+`real` (the same table for the 410 real restaurants, Table 3 of the paper), `after` and
+`within` (the real table again with a red frame around the numbers of a comparison that
+misleads: the two states after the law, New Jersey before and after; `afterTakeaway` and
+`withinTakeaway` say what is wrong), `did` (the
 difference in differences of the room's plans and of the real restaurants, with
 `didTakeaway`) and `best`
 (the five managers whose plan was closest to what their real restaurant did). The two
 tables do not subtract the changes, so a session can ask why that is needed and show
-`did` later, as a step of its own: `{ activity: burger, phases: [did] }`. The
+the three comparisons later, as a step of their own: `{ activity: burger, phases: [after, within, did] }`. The
 restaurant data comes from the public data set on David Card's website; the dots on the
 map are placed at random within the restaurant's region, because the data has no addresses.
 
