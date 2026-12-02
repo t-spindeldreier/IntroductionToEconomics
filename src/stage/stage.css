@@ -215,6 +215,17 @@
 .change-table tbody th .muted { font-size: 1.5vw; font-weight: 400; }
 .change-table td { font-size: 3.6vw; font-weight: 800; font-variant-numeric: tabular-nums; }
 .change-table .change-cell { color: var(--blue); }
+/* change minus change: both tables again, side by side, each with its subtraction */
+.did-view .headline { font-size: 3vw; }
+.did-row { display: flex; gap: 2.5vw; }
+.did-panel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.5vw; padding: 1.2vw 1.8vw; background: #fff; border-radius: 1.2vw; }
+.did-panel .change-table { font-size: 1.7vw; }
+.did-panel .change-table th, .did-panel .change-table td { padding: 0.6vw 0.8vw; }
+.did-panel .change-table thead th { font-size: 1.2vw; }
+.did-panel .change-table td { font-size: 2.4vw; }
+.did-sum { font-size: 2.8vw; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 0.6vw; }
+.did-sum strong { font-size: 3.6vw; font-weight: 800; color: var(--blue); }
+.did-view .answer-card.compact .answer-text { font-size: 1.8vw; }
 
 /* ---------- the bar game (regression discontinuity) ---------- */
 .scatter-row { flex: 1; min-height: 0; display: flex; gap: 2.5vw; align-items: stretch; }
@@ -350,3 +361,5 @@
 .step-btn:hover { background: var(--brand-soft); }
 .count-input { font: inherit; width: 5rem; min-height: 44px; padding: 0.3rem; border: 2px solid var(--brand); border-radius: 10px; }
 .check { display: block; margin: 0.3rem 0 0.8rem; }
+.did-panel .change-table tbody th { white-space: nowrap; }
+.did-panel .change-table td { padding-left: 0.3vw; }

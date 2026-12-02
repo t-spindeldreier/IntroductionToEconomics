@@ -60,12 +60,12 @@ function map(env: StageEnv, news: boolean): HTMLElement {
       h('span', { class: 'swatch', style: `background:${ARM_COLOURS[i]}` }), `${name}: ${S.managers(counts[i])}`))));
 }
 
-function table(rows: StateRow[], afterLabel: string): HTMLElement {
+function table(rows: StateRow[], afterLabel: string, short = false): HTMLElement {
   return h('table', { class: 'change-table' },
     h('thead', null, h('tr', null, h('th', null), h('th', null, S.feb1992), h('th', null, afterLabel), h('th', null, S.change))),
     h('tbody', null, rows.map((r, i) => h('tr', null,
       h('th', null, h('span', { class: 'swatch', style: `background:${ARM_COLOURS[i]}` }), r.name,
-        h('span', { class: 'muted' }, ` · ${i === 0 ? S.wageUp : S.wageSame} · ${S.restaurants(r.n)}`)),
+        short ? null : h('span', { class: 'muted' }, ` · ${i === 0 ? S.wageUp : S.wageSame} · ${S.restaurants(r.n)}`)),
       h('td', null, one(r.before)), h('td', null, one(r.after)), h('td', { class: 'change-cell' }, signed(r.change))))));
 }
 
@@ -73,11 +73,13 @@ function table(rows: StateRow[], afterLabel: string): HTMLElement {
 const noteCard = (text: string | undefined, extra: Node | null = null) =>
   (text || extra ? h('div', { class: 'answer-card compact' }, text ? points(text, 'answer-text') : null, extra) : null);
 
-const didCard = (label: string, rows: StateRow[], text?: string) =>
-  h('div', { class: 'answer-card compact' },
-    h('p', { class: 'answer-label' }, label),
-    h('p', { class: 'answer-main' }, `${signed(rows[0].change)} − (${signed(rows[1].change)}) = ${signed(didOf(rows))} ${S.jobsPerRestaurant}`),
-    text ? points(text, 'answer-text') : null);
+/** One side of the did slide: the full numbers again, then the two changes subtracted. */
+const didPanel = (label: string, rows: StateRow[], afterLabel: string) =>
+  h('div', { class: 'did-panel' },
+    h('p', { class: 'version-label' }, label),
+    table(rows, afterLabel, true),
+    h('p', { class: 'did-sum' }, `${signed(rows[0].change)} − (${signed(rows[1].change)}) = `, h('strong', null, signed(didOf(rows)))),
+    h('p', { class: 'muted' }, S.jobsPerRestaurant));
 
 export const restaurantStage: StageViewFn = (env) => {
   const a = env.activity;
@@ -112,11 +114,13 @@ export const restaurantStage: StageViewFn = (env) => {
   }
   if (phase === 'did') {
     const real = realRows();
-    return h('div', { class: 'view' },
+    return h('div', { class: 'view did-view' },
       h('h1', { class: 'headline' }, S.changeMinusChange),
       h('p', { class: 'kicker' }, S.changeMinusChangeSub),
-      s.did === null ? null : didCard(S.yourPlans, s.rows),
-      didCard(S.realRestaurants(real[0].n + real[1].n), real, a.didTakeaway));
+      h('div', { class: 'did-row' },
+        s.did === null ? null : didPanel(S.yourPlans, s.rows, S.nov1992Plan),
+        didPanel(S.realRestaurants(real[0].n + real[1].n), real, S.nov1992)),
+      noteCard(a.didTakeaway));
   }
   // best: the managers whose plan was closest to what their real restaurant did
   return h('div', { class: 'view' },
