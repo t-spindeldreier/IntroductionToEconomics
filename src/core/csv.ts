@@ -4,6 +4,8 @@
 import type { Participant, Resp, Session } from './types';
 import { armOf } from './identity';
 import { nickname } from './nicknames';
+import { SCHOOLS } from '../activities/schools/def';
+import { scoreOf } from '../activities/cutoff/def';
 
 type Cell = string | number | null;
 
@@ -51,6 +53,11 @@ export function responsesCsv(x: ExportInput): string {
       const item = a.items[where.item];
       label = (item.options ?? a.options)[r.v] ?? null;
       if (item.correct !== null) correct = r.v === item.correct ? 1 : 0;
+    } else if (a?.type === 'schools') {
+      label = SCHOOLS.filter((_s, i) => (r.v & (1 << i)) !== 0).map(([name]) => name).join(' '); // the schools that got pills
+    } else if (a?.type === 'cutoff') {
+      arm = scoreOf(r.pid, a.id); // the test score this phone was dealt
+      label = r.v === 0 ? 'enrol' : 'do not enrol';
     } else if (a?.type === 'end') {
       label = String(r.v + 1); // the rating as the student saw it: 1 (worst) to 5 (best)
     }

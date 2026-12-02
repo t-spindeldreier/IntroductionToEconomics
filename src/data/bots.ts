@@ -5,6 +5,8 @@
 import type { Activity, Frame, OpenWindow } from '../core/types';
 import { armOf } from '../core/identity';
 import { storeAt } from '../activities/restaurant/def';
+import { PILLS, SCHOOLS } from '../activities/schools/def';
+import { hasLoan, scoreOf, CUTOFF } from '../activities/cutoff/def';
 
 export interface FakeAnswer {
   delayMs: number;
@@ -70,6 +72,19 @@ export function fakeAnswer(a: Activity, frame: Frame, open: OpenWindow, pid: str
     if (code === undefined) return { delayMs, v: 20 };
     const { state, store } = storeAt(code);
     return { delayMs, v: Math.max(1, Math.round(store[2] * (state === 0 ? 0.9 : 1) * Math.exp(0.06 * normal(rand)))) };
+  }
+
+  // school game: most simulated NGOs give the pills to the schools with the lowest attendance
+  if (a.type === 'schools') {
+    const neediest = SCHOOLS.map(([, before], i) => [before + 9 * normal(rand), i]).sort((x, y) => x[0] - y[0]);
+    return { delayMs, v: neediest.slice(0, PILLS).reduce((mask, [, i]) => mask | (1 << i), 0) };
+  }
+
+  // cutoff game: a better score makes enrolling a little more likely, the loan a lot more
+  if (a.type === 'cutoff') {
+    const score = scoreOf(pid, a.id);
+    const p = 0.25 + 0.004 * (score - CUTOFF) + (hasLoan(score) ? 0.45 : 0);
+    return { delayMs, v: rand() < p ? 0 : 1 };
   }
 
   // birthday lottery: 195 of 366 birthdays were called up

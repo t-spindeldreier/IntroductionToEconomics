@@ -1,6 +1,7 @@
 # --- Never publish: quiz answers and course material (brief, section 5.6) ---
 CLAUDE_CODE_BRIEF.md
 *.pdf
+course/
 sessions/private/
 
 # --- Build and tooling ---

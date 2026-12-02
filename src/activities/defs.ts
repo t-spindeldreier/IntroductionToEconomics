@@ -13,6 +13,8 @@ import { tableDef } from './table/def';
 import { chartDef } from './chart/def';
 import { lotteryDef } from './lottery/def';
 import { restaurantDef } from './restaurant/def';
+import { schoolsDef } from './schools/def';
+import { cutoffDef } from './cutoff/def';
 
 export const defs: Record<string, ActivityDef> = {
   lobby: lobbyDef,
@@ -26,6 +28,8 @@ export const defs: Record<string, ActivityDef> = {
   chart: chartDef,
   lottery: lotteryDef,
   restaurant: restaurantDef,
+  schools: schoolsDef,
+  cutoff: cutoffDef,
   podium: podiumDef,
   section: sectionDef,
   end: endDef,

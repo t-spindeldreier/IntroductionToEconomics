@@ -7,6 +7,8 @@ import { promptPhone } from './prompt/phone';
 import { tablePhone } from './table/phone';
 import { lotteryPhone } from './lottery/phone';
 import { restaurantPhone } from './restaurant/phone';
+import { schoolsPhone } from './schools/phone';
+import { cutoffPhone } from './cutoff/phone';
 import { endPhone, lobbyPhone, picturePhone, podiumPhone, sectionPhone } from './simple/phone';
 
 export const phoneViews: Record<string, PhoneViewFn> = {
@@ -18,6 +20,8 @@ export const phoneViews: Record<string, PhoneViewFn> = {
   picture: picturePhone,
   lottery: lotteryPhone,
   restaurant: restaurantPhone,
+  schools: schoolsPhone,
+  cutoff: cutoffPhone,
   podium: podiumPhone,
   section: sectionPhone,
   end: endPhone,

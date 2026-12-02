@@ -123,8 +123,8 @@ describe('session files', () => {
     expect(r.session.frames.at(-1)!.type).toBe('end');
   });
 
-  it.runIf(existsSync('sessions/private/week1.yaml'))('compiles the week-1 session as in Appendix A', () => {
-    const r = load('sessions/private/week1.yaml');
+  it.runIf(existsSync('sessions/private/exercise-1/exercise-1.yaml'))('compiles the week-1 session as in Appendix A', () => {
+    const r = load('sessions/private/exercise-1/exercise-1.yaml');
     expect(r.ok, JSON.stringify(r)).toBe(true);
     if (!r.ok) return;
     const { session } = r;
@@ -385,5 +385,59 @@ describe('csv', () => {
   it('quotes where needed and writes empty cells for null', () => {
     const csv = toCsv(['a', 'b', 'c'], [[1, 'plain', null], [2.5, 'has, comma', 'say "hi"']]);
     expect(csv).toBe('a,b,c\r\n1,plain,\r\n2.5,"has, comma","say ""hi"""\r\n');
+  });
+});
+
+describe('the school game and the cutoff game', () => {
+  it('finds the true effect with a coin, on average, and not with the neediest schools', async () => {
+    const { EFFECT, PILLS, SCHOOLS, ALL, compare, count, coinPick, validPick, summariseSchools } = await import('../../src/activities/schools/def');
+    // every way of giving pills to 6 of 12 schools: the comparisons average to the true effect
+    const diffs: number[] = [];
+    for (let mask = 0; mask <= ALL; mask++) if (count(mask) === PILLS) diffs.push(compare(mask).diff);
+    expect(diffs.length).toBe(924);
+    expect(diffs.reduce((a, b) => a + b, 0) / diffs.length).toBeCloseTo(EFFECT, 5);
+    // the 6 schools with the lowest attendance: the pills seem to do harm
+    const neediest = SCHOOLS.map(([, before], i) => [before, i]).sort((a, b) => a[0] - b[0]).slice(0, PILLS).reduce((m, [, i]) => m | (1 << i), 0);
+    expect(compare(neediest).diff).toBeLessThan(0);
+    expect(validPick(neediest)).toBe(true);
+    expect(validPick(0b111)).toBe(false);
+    expect(validPick(ALL + 1)).toBe(false);
+    // the coin gives every phone 6 schools, the same ones each time it is asked
+    const pids = Array.from({ length: 200 }, (_, i) => pidOf('n' + i));
+    for (const pid of pids) expect(count(coinPick(pid, 'pills'))).toBe(PILLS);
+    expect(coinPick(pids[0], 'pills')).toBe(coinPick(pids[0], 'pills'));
+    const responses = pids.map((pid, i) => ({ key: 'pills', pid, v: neediest, at: i, fake: false }));
+    const s = summariseSchools({ type: 'schools', id: 'pills' }, { responses: () => [...responses, { key: 'pills', pid: 'x', v: 3, at: 0, fake: false }] });
+    expect(s.n).toBe(200); // the answer with two schools is left out
+    expect(s.low).toBe(true);
+    expect(Math.abs(s.coinMedian! - EFFECT)).toBeLessThan(1.5);
+  });
+
+  it('compares the two sides of the cutoff inside the window', async () => {
+    const { CUTOFF, MAX_WINDOW, compareSides, scoreOf, hasLoan } = await import('../../src/activities/cutoff/def');
+    const students = [
+      { score: 450, enrols: false }, { score: 468, enrols: false }, { score: 474, enrols: true },
+      { score: 475, enrols: true }, { score: 479, enrols: true }, { score: 484, enrols: false }, { score: 505, enrols: true },
+    ];
+    const near = compareSides(students, 10);
+    expect([near.below.n, near.above.n]).toEqual([2, 3]); // 468, 474 | 475, 479, 484
+    expect([near.below.share, near.above.share, near.jump]).toEqual([50, 67, 17]);
+    const all = compareSides(students, MAX_WINDOW);
+    expect([all.below.n, all.above.n]).toEqual([3, 4]); // the top score counts in the widest window
+    expect(compareSides([], 10).jump).toBeNull();
+    const scores = Array.from({ length: 500 }, (_, i) => scoreOf(pidOf('c' + i), 'loan'));
+    expect(Math.min(...scores)).toBe(445);
+    expect(Math.max(...scores)).toBe(505);
+    expect(hasLoan(CUTOFF)).toBe(true);
+    expect(hasLoan(CUTOFF - 1)).toBe(false);
+  });
+
+  it.runIf(existsSync('sessions/private/exercise-2/exercise-2.yaml'))('compiles the exercise-2 session', () => {
+    const r = compileSession(parse(readFileSync('sessions/private/exercise-2/exercise-2.yaml', 'utf8')));
+    expect(r.ok, JSON.stringify(r)).toBe(true);
+    if (!r.ok) return;
+    expect(r.session.frames.filter((f) => f.id === 'pills').map((f) => f.phase)).toEqual(['brief', 'open', 'closed', 'year', 'picks', 'coin']);
+    expect(r.session.frames.filter((f) => f.id === 'loan').map((f) => f.phase)).toEqual(['open', 'closed', 'plot', 'real']);
+    expect(r.session.exam.length).toBe(10);
   });
 });

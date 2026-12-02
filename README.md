@@ -131,6 +131,26 @@ Nothing is uploaded until the file is flawless.
 answers.** Keep them in `sessions/private/`, which git ignores. The files reach the
 database only through the stage page and are readable by hosts only.
 
+**One folder per exercise session.** Neither `sessions/private/` nor `course/` is in the
+repository; this is how they are laid out on the tutor's laptop:
+
+```
+sessions/private/
+  exercise-1/
+    exercise-1.yaml     the session file that is loaded on the stage page
+    *.jpg               its figures and the logo: select them together with the file
+    archive/            earlier drafts, kept for reference
+    results/            what you download after class: CSV files, study slides, exam bank
+  exercise-2/
+    ...
+course/               lecture slides, old exams, the original brief
+```
+
+A session file and its figures sit in the same folder because the file dialog and
+`scripts/preview.mjs` both pick them up from there. The logo is copied into every
+exercise folder for the same reason. To start a new session, copy the folder of the
+last one, rename the YAML file and empty `archive/` and `results/`.
+
 ### Activity types
 
 **guess**: a numeric guess, optionally with hidden versions ("arms").
@@ -273,6 +293,33 @@ tables do not subtract the changes, so a session can ask why that is needed and 
 restaurant data comes from the public data set on David Card's website; the dots on the
 map are placed at random within the restaurant's region, because the data has no addresses.
 
+**School game (why field experiments randomize).** `type: schools` is a game after Miguel
+and Kremer (2004), the deworming study in Kenya. Every phone runs an NGO with pills for 6
+of 12 schools, sees last year's attendance of each school and taps the 6 that get the
+pills. The 12 schools are the same for everyone and are a simulation with a known answer:
+the pills add 7.5 percentage points of attendance in every school that gets them (the
+effect found in the study). Fields: `intro` (the story), `question`, `yearTakeaway` (shown
+if the class's comparisons clearly understate the effect), `yearTakeawayOther` (shown if
+they do not), `picksTakeaway`, `takeaway`. Phases: `brief` (the story and the schools),
+`open`, `closed`, `year` (every phone sees attendance in "its" schools against the rest;
+the projector shows one dot per phone), `picks` (how many phones gave each school pills,
+schools sorted by attendance) and `coin` (the same comparison for 6 schools that a coin
+picked for each phone, with the true effect as a line). Students who pick the weakest
+schools find that the pills seem to do nothing or harm; the coin finds the effect on
+average. The numbers of the schools are in `src/activities/schools/def.ts`.
+
+**Cutoff game (regression discontinuity).** `type: cutoff` is a game after Solis (2017):
+in Chile a state loan for university fees needed 475 points on the admission test. Every
+phone is dealt a score between 445 and 505, is told whether it gets the loan, and decides
+whether to enrol. Fields: `intro`, `ask` (a question under the plot while it shows all
+students), `takeaway` (shown once the window is narrowed), `realTakeaway`. Phases: `open`,
+`closed`, `plot` and `real` (the class next to the paper's numbers: 18% just below the
+cutoff enrol, 36% just above). The plot shows one dot per student at their score,
+enrolling above the line and not enrolling below. **It is the one slide you can move by
+hand:** drag in the plot, or press ↑ and ↓, to narrow or widen the window around the
+cutoff. Only students inside the window are compared; the shares and the jump above the
+plot follow. Phones do not see the window, and → still goes to the next slide.
+
 **Birthday lottery.** `type: lottery` with a `text` (and optionally `cutoff`, default
 195, and `takeaway`): every student picks day and month of their birthday, and the
 phone shows the number that birthday drew in the US draft lottery of 1 December 1969
@@ -400,7 +447,7 @@ src/data/         the only code that talks to Firestore: phoneClient.ts, hostCli
 src/phone/        the student page          src/stage/   the host pages (loaded only on #/stage)
 src/strings.ts    every piece of interface text (copy it for a German version)
 firestore.rules   the security rules        tests/rules/ a test for each guarantee
-sessions/         demo.yaml (public)        sessions/private/ your real files (git-ignored)
+sessions/         demo.yaml (public)        sessions/private/ your real files, one folder per exercise (git-ignored)
 ```
 
 **Frames.** A session file is compiled into a flat list of frames. One press of → moves
@@ -452,7 +499,7 @@ npm run simulate      # 100 phones and a stage through the whole session; checks
 npm run smoke         # real browser: one stage, three phones, screenshots in smoke-shots/
 node scripts/emu.mjs emulators:exec --only firestore,auth "node scripts/smoke-hint.mjs"
                       # real browser: the hint game and the bar game with one phone on each side
-node scripts/emu.mjs emulators:exec --only firestore,auth "node scripts/preview.mjs sessions/private/week1.yaml"
+node scripts/emu.mjs emulators:exec --only firestore,auth "node scripts/preview.mjs sessions/private/exercise-1/exercise-1.yaml"
                       # proof-read a session: every screen with simulated students, in preview-shots/
 npm run build         # type check, build, report the gzipped phone download
 ```

@@ -16,6 +16,8 @@ import { scatterSvg, summariseBar } from './scatter';
 import { barChartSvg } from './chart';
 import { classTakeawayOf, didOf, realRows, summariseRestaurant, type StateRow } from '../activities/restaurant/def';
 import { RATING_MAX } from '../activities/simple/def';
+import { EFFECT, PILLS, SCHOOLS, summariseSchools, yearTakeawayOf } from '../activities/schools/def';
+import { CUTOFF, MAX_WINDOW, NEAR, REAL_ABOVE, REAL_BELOW, REAL_JUMP, compareSides, studentsOf } from '../activities/cutoff/def';
 import { summariseChange, summariseGuess, part1Text, signed } from '../activities/guess/def';
 
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -105,7 +107,7 @@ function* questions(session: Session): Generator<{ activity: Activity; item: num
     }
     const activity = session.activities[frame.collect ?? frame.id];
     const key = frame.collect ?? frame.key;
-    if (done.has(key) || !['guess', 'choice', 'prompt', 'table', 'chart', 'lottery', 'restaurant', 'picture', 'bullets'].includes(activity.type)) continue;
+    if (done.has(key) || !['guess', 'choice', 'prompt', 'table', 'chart', 'lottery', 'restaurant', 'schools', 'cutoff', 'picture', 'bullets'].includes(activity.type)) continue;
     done.add(key);
     yield { activity, item: frame.collect ? null : frame.item, key, part };
   }
@@ -119,6 +121,34 @@ function changeTable(a: Activity, live: Pick<LiveData, 'responses'>): string {
     ${rows.map((r) => `<tr><th>${esc(r.title)} (${r.hinted ? 'got the hint' : 'no hint'}, ${r.n} students)</th>
       <td>${num(r.before)}</td><td>${num(r.after)}</td><td>${signed(r.change, formatNumber)}</td></tr>`).join('')}
     <tr><th>Difference in differences</th><td></td><td></td><td>${signed(did, formatNumber)}</td></tr></tbody></table>`;
+}
+
+const points1 = (x: number | null) => (x === null ? '–' : `${x > 0.049 ? '+' : x < -0.049 ? '−' : ''}${Math.abs(x).toFixed(1)}`);
+
+/** The school game: what the class's own comparisons said, what a coin's comparisons said, and the truth. */
+function schoolsTable(a: Activity, live: Pick<LiveData, 'responses'>): string {
+  const s = summariseSchools(a, live);
+  const below = (xs: number[]) => (xs.length ? `${Math.round((100 * xs.filter((x) => x < 0).length) / xs.length)}%` : '–');
+  return `<table class="grid"><thead><tr><th>Who chose the ${PILLS} schools?</th><th>Phones</th><th>Median difference</th><th>Said "pills lower attendance"</th></tr></thead><tbody>
+    <tr><th>The students, by hand</th><td>${s.n}</td><td>${points1(s.handMedian)}</td><td>${below(s.hand)}</td></tr>
+    <tr><th>A coin, for each phone</th><td>${s.n}</td><td>${points1(s.coinMedian)}</td><td>${below(s.coin)}</td></tr>
+    <tr><th>What the pills really did, in every school</th><td></td><td>${points1(EFFECT)}</td><td></td></tr></tbody></table>
+    <p class="muted">Difference: attendance in the schools with pills minus attendance in the other schools, in percentage points.
+    Schools picked most often: ${SCHOOLS.map(([name, before], i) => ({ name, before, k: s.picked[i] })).sort((x, y) => y.k - x.k).slice(0, PILLS)
+      .map((x) => `${esc(x.name)} (${x.before}% last year)`).join(', ')}.</p>`;
+}
+
+/** The cutoff game: the share who enrol on each side, for all students and for those next to the cutoff. */
+function cutoffTable(a: Activity, live: Pick<LiveData, 'responses'>): string {
+  const students = studentsOf(a, live);
+  const row = (label: string, w: number) => {
+    const c = compareSides(students, w);
+    const share = (x: { share: number | null; n: number }) => (x.share === null ? '–' : `${x.share}% (${x.n})`);
+    return `<tr><th>${label}</th><td>${share(c.below)}</td><td>${share(c.above)}</td><td>${c.jump === null ? '–' : `${c.jump > 0 ? '+' : ''}${c.jump}`}</td></tr>`;
+  };
+  return `<table class="grid"><thead><tr><th>Share who enrol (students)</th><th>Below ${CUTOFF}: no loan</th><th>${CUTOFF} or more: loan</th><th>Jump</th></tr></thead><tbody>
+    ${row('This class, all students', MAX_WINDOW)}${row(`This class, within ${NEAR} points of the cutoff`, NEAR)}
+    <tr><th>Chile, just below and just above (Solis 2017)</th><td>${REAL_BELOW}%</td><td>${REAL_ABOVE}%</td><td>+${REAL_JUMP}</td></tr></tbody></table>`;
 }
 
 /** February, November and change per state (the restaurant game), with the difference in differences. */
@@ -192,6 +222,22 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
         ${stateTable(realRows(), 'November 1992')}
         ${a.takeaway || a.didTakeaway ? `<div class="answer"><p class="label">What it shows</p>${a.takeaway ? block(a.takeaway) : ''}${a.didTakeaway ? block(a.didTakeaway) : ''}</div>` : ''}
         <p class="muted">Source: Card and Krueger (1994), American Economic Review, Table 3.</p>`);
+    }
+
+    if (a.type === 'schools') {
+      slide(kicker, `<h2>${rich(a.question)}</h2>${block(a.intro)}
+        <p class="muted">Twelve simulated schools, the same for everyone, with last year's attendance: ${SCHOOLS.map(([name, before]) => `${esc(name)} ${before}%`).join(' · ')}.
+        The pills add ${EFFECT} percentage points of attendance in every school that gets them (the effect found in the real study).</p>
+        ${live ? schoolsTable(a, live) : ''}
+        ${a.yearTakeaway ? `<div class="muted">${block(yearTakeawayOf(a, live ? summariseSchools(a, live).low : true))}</div>` : ''}
+        ${a.picksTakeaway || a.takeaway ? `<div class="answer"><p class="label">What it shows</p>${a.picksTakeaway ? block(a.picksTakeaway) : ''}${a.takeaway ? block(a.takeaway) : ''}</div>` : ''}`);
+    }
+
+    if (a.type === 'cutoff') {
+      slide(kicker, `<h2>A rule decided who gets the loan: ${CUTOFF} points</h2>${block(a.intro)}
+        ${live ? cutoffTable(a, live) : ''}
+        ${a.takeaway || a.realTakeaway ? `<div class="answer"><p class="label">What it shows</p>${a.takeaway ? block(a.takeaway) : ''}${a.realTakeaway ? block(a.realTakeaway) : ''}</div>` : ''}
+        <p class="muted">Source: Solis (2017), Credit Access and College Enrollment, Journal of Political Economy.</p>`);
     }
 
     if (a.type === 'chart') {
@@ -312,6 +358,8 @@ export function examBankHtml(session: Session, live: LiveData, code: string): st
         <p class="muted">What the class decided (average employees per restaurant):</p>${stateTable(summariseRestaurant(a, live).rows, 'November (plans)')}
         <p class="muted">What really happened (Card and Krueger 1994, Table 3):</p>${stateTable(realRows(), 'November 1992')}`);
     }
+    if (a.type === 'schools') parts.push(`<p class="q">School game: ${rich(a.question)}</p>${schoolsTable(a, live)}`);
+    if (a.type === 'cutoff') parts.push(`<p class="q">Cutoff game: a loan from ${CUTOFF} points</p>${cutoffTable(a, live)}`);
     if (a.type === 'choice') {
       const i = item ?? 0;
       const it = a.items[i];

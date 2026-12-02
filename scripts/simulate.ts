@@ -25,7 +25,7 @@ const READ_BUDGET = 15000;
 const WRITE_BUDGET = 3000;
 
 const args = process.argv.slice(2);
-const file = args[0] ?? (existsSync('sessions/private/week1.yaml') ? 'sessions/private/week1.yaml' : 'sessions/demo.yaml');
+const file = args[0] ?? (existsSync('sessions/private/exercise-1/exercise-1.yaml') ? 'sessions/private/exercise-1/exercise-1.yaml' : 'sessions/demo.yaml');
 const N = Number(args[1] ?? 100);
 const LATE = Math.round(N / 10); // join after the lobby
 const RELOADERS = Math.round(N / 20); // reload their page in the middle

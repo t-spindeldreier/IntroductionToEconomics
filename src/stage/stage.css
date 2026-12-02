@@ -105,6 +105,51 @@
 }
 .outline li.now .outline-mark { color: var(--brand); background: #fff; border-color: #fff; }
 .view.end-view { inset: 0; align-items: center; text-align: center; color: #fff; background: var(--brand); }
+/* ---------- the school game ---------- */
+.school-panel { flex: none; width: 40vw; display: flex; flex-direction: column; justify-content: center; gap: 1vw; }
+.school-panel .kicker { font-size: 1.4vw; }
+.school-list { display: flex; flex-direction: column; gap: 0.45vw; }
+.school-row { display: flex; align-items: center; gap: 1.2vw; font-size: 1.8vw; }
+.school-name { flex: none; width: 9vw; font-weight: 800; }
+.school-before { flex: none; width: 5vw; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+.school-track { position: relative; flex: 1; height: 2.1vw; border-radius: 0.5vw; background: #e4e1d9; overflow: hidden; }
+.school-track.plain { height: 1.2vw; }
+.school-fill { position: absolute; inset: 0 auto 0 0; background: var(--blue); }
+.school-track.plain .school-fill { background: var(--ink-2); }
+.school-share { position: absolute; right: 0.8vw; top: 0; line-height: 2.1vw; font-size: 1.4vw; font-weight: 800; }
+.school-list.with-picks .school-row { font-size: 1.5vw; }
+.school-list.with-picks { gap: 0.3vw; }
+.school-list.with-picks .school-track { height: 1.6vw; }
+.school-list.with-picks .school-share { line-height: 1.6vw; font-size: 1.2vw; }
+.view:has(.school-list.with-picks) .answer-text { font-size: 1.7vw; }
+.view:has(.school-list.with-picks) > .kicker { font-size: 1.5vw; }
+.view:has(.school-list.with-picks) .headline { font-size: 3vw; }
+
+/* ---------- the cutoff game: the plot the tutor can drag ---------- */
+.rd-box { display: flex; flex-direction: column; gap: 0.8vw; min-height: 0; }
+.rd-top .medians { gap: 2vw; }
+.rd-top .median-value { font-size: 3.4vw; }
+.rd-real .median-value { font-size: 4.2vw; }
+.rd-top .muted { font-size: 1.5vw; }
+.rd-top .version-label { font-size: 1.7vw; }
+.rd-jump { flex: 0.7; padding-left: 2vw; border-left: 0.3vw solid var(--line, #d8d5cc); }
+.rd-plot-box { min-height: 0; }
+.rd-plot { display: block; width: 100%; height: 21vw; cursor: ew-resize; touch-action: none; user-select: none; }
+.rd-box .plot-note { font-size: 1.4vw; }
+.rd-box .answer-card.compact .answer-text { font-size: 1.6vw; }
+.view:has(.rd-box) .headline { font-size: 2.8vw; }
+.rd-ask { font-size: 2.1vw; font-weight: 700; color: var(--brand); }
+
+/* the estimates of the school game: smaller numbers, so that the dots get the room */
+.schools-view .headline { font-size: 3vw; }
+.schools-view .median-value { font-size: 3.6vw; }
+.schools-view .medians .muted { font-size: 1.4vw; }
+.schools-view .dotplot { flex: 1 1 0; min-height: 0; max-height: none; }
+.schools-view .answer-card.compact .answer-text { font-size: 1.7vw; }
+.rd-real-row { display: flex; gap: 4vw; }
+.rd-real { flex: 1; display: flex; flex-direction: column; gap: 1vw; padding: 1.6vw 2vw; background: #fff; border-radius: 1.2vw; }
+.rd-real .medians { gap: 1.5vw; }
+.rd-real .rd-jump { flex: 0.8; padding-left: 1.5vw; }
 .end-question { margin-top: 3vw; font-size: 3vw; font-weight: 700; max-width: 70vw; }
 .end-view .section-subtitle { max-width: 70vw; }
 .stage:has(.section-view) .status-bar, .stage:has(.end-view) .status-bar, .stage:has(.lobby) .status-bar { color: #b9c8db; }

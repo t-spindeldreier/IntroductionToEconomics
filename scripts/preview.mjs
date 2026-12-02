@@ -2,7 +2,7 @@
 // saves a screenshot of every stage screen, plus the study slides and the exam bank.
 // Use it to proof-read a new session before class without touching the real project.
 //
-//   npm run preview -- sessions/private/week1.yaml
+//   npm run preview -- sessions/private/exercise-1/exercise-1.yaml
 //
 // Figures referenced by the session file are picked up from the same folder.
 // Output: preview-shots/
