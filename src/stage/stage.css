@@ -215,7 +215,7 @@
 .change-table tbody th .muted { font-size: 1.5vw; font-weight: 400; }
 .change-table td { font-size: 3.6vw; font-weight: 800; font-variant-numeric: tabular-nums; }
 .change-table .change-cell { color: var(--blue); }
-/* change minus change: both tables again, side by side, each with its subtraction */
+/* difference-in-difference: both tables again, side by side, each with its subtraction */
 .did-view .headline { font-size: 3vw; }
 .compare-view .headline { font-size: 3vw; }
 .compare-view .did-sum strong { color: #b3261e; }
