@@ -11,7 +11,7 @@
 
 import { formAnswers } from '../activities/form/def';
 import type { Activity, LiveData, Session } from './types';
-import { countOptions, formatNumber } from './stats';
+import { countOptions, formatNumber, withUnit } from './stats';
 import { armOf } from './identity';
 import { scatterSvg, summariseBar } from './scatter';
 import { barChartSvg } from './chart';
@@ -229,7 +229,9 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
       slide(kicker, `<h2>${rich(a.question)}</h2>${block(a.intro)}
         <p class="muted">Twelve simulated schools, the same for everyone, with last year's attendance: ${SCHOOLS.map(([name, before]) => `${esc(name)} ${before}%`).join(' · ')}.
         The pills add ${EFFECT} percentage points of attendance in every school that gets them (the effect found in the real study).</p>
-        ${live ? schoolsTable(a, live) : ''}
+        ${live ? schoolsTable(a, live) : ''}`);
+      // The lesson gets its own slide: with the class table it does not fit on one.
+      if (a.yearTakeaway || a.picksTakeaway || a.takeaway) slide(kicker, `<h2>${rich(a.question)} What it shows</h2>
         ${a.yearTakeaway ? `<div class="muted">${block(yearTakeawayOf(a, live ? summariseSchools(a, live).low : true))}</div>` : ''}
         ${a.picksTakeaway || a.takeaway ? `<div class="answer"><p class="label">What it shows</p>${a.picksTakeaway ? block(a.picksTakeaway) : ''}${a.takeaway ? block(a.takeaway) : ''}</div>` : ''}`);
     }
@@ -290,12 +292,12 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
         ? `<div class="cols">${(groups ?? a.arms.map((arm: any) => ({ title: `Version ${arm.label}`, n: 0, median: null }))).map((g: any, i: number) => `<div class="box g${i}">
             <p class="label">${esc(g.title)}</p>
             ${a.arms.length > 1 ? `<p>${rich(a.part1 ? part1Text(a, a.arms[i].anchor) : a.part2)}</p>` : ''}
-            ${g.n ? `<p class="big">${formatNumber(g.median)}</p><p class="muted">class median, ${g.n} answers</p>` : ''}
+            ${g.n ? `<p class="big">${withUnit(formatNumber(g.median), a.unit)}</p><p class="muted">class median, ${g.n} answers</p>` : ''}
           </div>`).join('')}</div>
           <p class="muted">${a.arms.length > 1
             ? 'Each phone got one of the versions at random. The only difference is the number in the question.'
             : 'These groups were not assigned at random: students sorted themselves into them by their own answer.'}</p>`
-        : groups && groups[0].n ? `<p class="big">${formatNumber(groups[0].median!)}</p><p class="muted">class median, ${groups[0].n} answers</p>` : '';
+        : groups && groups[0].n ? `<p class="big">${withUnit(formatNumber(groups[0].median!), a.unit)}</p><p class="muted">class median, ${groups[0].n} answers</p>` : '';
       slide(kicker, `<h2>${rich(a.stageText)}</h2>${boxes}
         ${a.truth || a.takeaway ? `<div class="answer"><p class="label">${a.truth ? 'Answer' : 'What it shows'}</p>
           ${a.truth ? `<p><strong>${esc(a.truth.label)}</strong></p>` : ''}${block(a.takeaway)}</div>` : ''}`);
