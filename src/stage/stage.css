@@ -179,9 +179,9 @@
 .stage ul.points { gap: 0.45vw; }
 
 /* ---------- a heading and a list of points (learning objectives) ---------- */
-.view.bullets-view { justify-content: center; gap: 1.2vw; }
-.bullet-list { margin: 1vw 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 1.1vw; }
-.bullet-list li { display: flex; align-items: center; gap: 1.6vw; padding: 1.1vw 1.8vw; font-size: 2.15vw; line-height: 1.25; background: #fff; border-radius: 1.1vw; box-shadow: var(--shadow); }
+.view.bullets-view { justify-content: safe center; gap: 1vw; }
+.bullet-list { margin: 0.6vw 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.8vw; }
+.bullet-list li { display: flex; align-items: center; gap: 1.6vw; padding: 0.8vw 1.8vw; font-size: 1.85vw; line-height: 1.25; background: #fff; border-radius: 1.1vw; box-shadow: var(--shadow); }
 .bullet-mark { flex: none; width: 3vw; height: 3vw; display: flex; align-items: center; justify-content: center; border-radius: 50%; color: #fff; background: var(--brand); font-size: 1.6vw; font-weight: 800; }
 
 /* ---------- figures ---------- */
