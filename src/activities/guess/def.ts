@@ -270,6 +270,7 @@ export const guessDef: ActivityDef = {
           part1: a.part1 ?? null,
           p1opts: a.part1 ? a.part1Options : null,
           part2: a.part2,
+          q: a.stageText,
           arms: armsPublic,
           min: a.min,
           max: a.max,

@@ -9,6 +9,7 @@
 //                    class's actual numbers, so an exam question months later can
 //                    refer to what really happened in the room.
 
+import { formAnswers } from '../activities/form/def';
 import type { Activity, LiveData, Session } from './types';
 import { countOptions, formatNumber } from './stats';
 import { armOf } from './identity';
@@ -107,7 +108,7 @@ function* questions(session: Session): Generator<{ activity: Activity; item: num
     }
     const activity = session.activities[frame.collect ?? frame.id];
     const key = frame.collect ?? frame.key;
-    if (done.has(key) || !['guess', 'choice', 'prompt', 'table', 'chart', 'lottery', 'restaurant', 'schools', 'cutoff', 'picture', 'bullets'].includes(activity.type)) continue;
+    if (done.has(key) || !['guess', 'choice', 'prompt', 'table', 'chart', 'lottery', 'restaurant', 'schools', 'cutoff', 'picture', 'bullets', 'form'].includes(activity.type)) continue;
     done.add(key);
     yield { activity, item: frame.collect ? null : frame.item, key, part };
   }
@@ -321,7 +322,17 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
     if (a.type === 'prompt') {
       slide(`${kicker}${a.mode ? ` · ${MODES[a.mode] ?? ''}` : ''}`,
         `<h2>${rich(a.text)}</h2>${img(session.images[a.revealImage ?? a.image])}
-        ${a.reveal ? `<div class="answer"><p class="label">${esc(a.revealTitle ?? 'Answer')}</p>${block(a.reveal)}</div>` : ''}`);
+        ${a.reveal ? `<div class="answer"><p class="label">${esc(a.revealTitle ?? 'Answer')}</p>${block(a.reveal)}</div>` : ''}
+        ${(a.reveals ?? []).map((r: { title: string; text: string }) => `<div class="answer"><p class="label">${esc(r.title)}</p>${block(r.text)}</div>`).join('')}`);
+    }
+
+    // The class's own answers, without names.
+    if (a.type === 'form') {
+      const answers = live ? formAnswers(live.responses(key), a.fields.length) : [];
+      slide(`${kicker}${a.mode ? ` · ${MODES[a.mode] ?? ''}` : ''}`,
+        `<h2>${rich(a.text)}</h2>${answers.length === 0 ? '<p class="muted">No answers.</p>' : answers.map((t, i) =>
+          `<div class="answer"><p class="label">Answer ${i + 1}</p>${a.fields.map((f: { label: string }, k: number) =>
+            `<p><strong>${esc(f.label)}:</strong> ${esc(t[k])}</p>`).join('')}</div>`).join('')}`);
     }
   }
 

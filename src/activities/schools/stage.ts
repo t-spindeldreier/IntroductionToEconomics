@@ -62,8 +62,9 @@ export const schoolsStage: StageViewFn = (env) => {
       h('p', { class: 'muted' }, `${S.medianDifference} · ${S.managersNgo(s.n)}`));
   const text = coin ? a.takeaway : yearTakeawayOf(a, s.low);
   return h('div', { class: 'view schools-view' },
+    h('div', { class: 'pill-row' }, modePill('phone')),
     h('h1', { class: 'headline' }, coin ? S.sameSchoolsCoin : S.oneYearLater),
-    h('p', { class: 'kicker' }, S.schoolsCompared),
+    h('p', { class: 'kicker' }, coin ? S.schoolsCompared : S.oneYearLaterSub),
     h('div', { class: 'medians' }, card(0, S.youChose, s.handMedian), coin ? card(1, S.coinChose, s.coinMedian) : null),
     dotPlot(rows, AXIS, coin ? { value: EFFECT, label: S.truePillEffect(signed(EFFECT)) } : null),
     text ? h('div', { class: 'answer-card compact' }, points(text, 'answer-text'))

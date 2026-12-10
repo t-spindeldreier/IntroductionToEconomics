@@ -10,6 +10,11 @@
 //   label        optional short name for the host's step list
 //   mode         how students work on it, shown as a label on stage and phones:
 //                pair, group, discuss, paper or think
+//   title        optional heading above the prompt
+//   reveals      instead of reveal: a list of { title, text }, one more per key press
+//                (phases reveal1, reveal2, ...); earlier ones stay on the screen
+//   phoneShows   id of a schools activity: phones also show their own result of it,
+//                and the stage says "Look at your phone"
 //   image        file name of a figure shown with the prompt (projector only)
 //   revealImage  file name of a figure shown with the hidden text (projector only)
 //
@@ -24,7 +29,24 @@ export const promptDef: ActivityDef = {
   type: 'prompt',
 
   validate(a, v) {
-    v.only(a, ['type', 'id', 'text', 'timer', 'autostart', 'reveal', 'label', 'mode', 'revealTitle', 'image', 'revealImage']);
+    v.only(a, ['type', 'id', 'text', 'timer', 'autostart', 'reveal', 'label', 'mode', 'revealTitle', 'image', 'revealImage',
+      'title', 'reveals', 'phoneShows']);
+    v.text(a, 'title', { max: 120 });
+    v.text(a, 'phoneShows', { max: 30 });
+    if (a.reveals !== undefined) {
+      if (a.reveal) v.at('reveals').err('cannot be combined with "reveal"');
+      if (!Array.isArray(a.reveals) || a.reveals.length < 1 || a.reveals.length > 6) {
+        v.at('reveals').err('must be a list of 1 to 6 entries');
+        a.reveals = [];
+      }
+      a.reveals.forEach((r: any, i: number) => {
+        const rv = v.at(`reveals[${i + 1}]`);
+        if (typeof r !== 'object' || r === null) return rv.err('must have a title and a text');
+        rv.only(r, ['title', 'text']);
+        rv.text(r, 'title', { required: true, max: 60 });
+        rv.text(r, 'text', { required: true, max: 600 });
+      });
+    }
     if (a.mode !== undefined && !(a.mode in S.mode)) v.at('mode').err(`must be one of: ${Object.keys(S.mode).join(', ')}`);
     v.text(a, 'revealTitle', { max: 60 });
     v.text(a, 'text', { required: true, max: 700 });
@@ -38,22 +60,37 @@ export const promptDef: ActivityDef = {
     a.autostart ??= true;
   },
 
+  link(a, activities, v) {
+    if (a.phoneShows && activities[a.phoneShows]?.type !== 'schools') {
+      v.at('phoneShows').err(`"${a.phoneShows}" must be a schools activity`);
+    }
+  },
+
   itemCount: () => 0,
-  phases: (a) => ['show', ...(a.reveal ? ['reveal'] : [])],
+  phases: (a) => ['show', ...(a.reveals ? a.reveals.map((_: unknown, i: number) => `reveal${i + 1}`) : a.reveal ? ['reveal'] : [])],
   defaultPhases(a) {
     return this.phases(a);
   },
-  phaseLabel: (_a, phase) => (phase === 'reveal' ? S.phase.reveal : S.phase.show),
+  phaseLabel: (a, phase) => {
+    if (phase === 'show') return S.phase.show;
+    if (phase === 'reveal' || !a.reveals) return S.phase.reveal;
+    return S.phase.revealStep(Number(phase.slice(6)), a.reveals.length);
+  },
   stepLabel: (a) => `${S.step.prompt}: ${a.label ?? shorten(a.text, 44)}`,
 
   // The view for phones carries the texts only, never the figures.
   enter({ activity: a, frame }: EnterContext): FramePatch {
+    const base = { type: 'prompt', key: a.id, title: a.title ?? null, mode: a.mode ?? null,
+      ...(a.phoneShows ? { shows: a.phoneShows } : {}) };
+    if (a.reveals && frame.phase !== 'show') {
+      const n = Number(frame.phase.slice(6));
+      return { view: { ...base, phase: frame.phase, text: a.text, reveals: a.reveals.slice(0, n) } };
+    }
     if (frame.phase === 'reveal') {
-      return { view: { type: 'prompt', key: a.id, phase: 'reveal', text: a.text, reveal: a.reveal,
-        mode: a.mode ?? null, revealTitle: a.revealTitle ?? null } };
+      return { view: { ...base, phase: 'reveal', text: a.text, reveal: a.reveal, revealTitle: a.revealTitle ?? null } };
     }
     return {
-      view: { type: 'prompt', key: a.id, phase: 'show', text: a.text, mode: a.mode ?? null },
+      view: { ...base, phase: 'show', text: a.text },
       timer: a.timer ? { durationMs: a.timer * 1000, autostart: a.autostart } : undefined,
     };
   },

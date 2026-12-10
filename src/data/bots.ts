@@ -12,6 +12,7 @@ export interface FakeAnswer {
   delayMs: number;
   v: number;
   p1?: number;
+  t?: string;
 }
 
 /** Standard normal draw (Box-Muller). */
@@ -85,6 +86,12 @@ export function fakeAnswer(a: Activity, frame: Frame, open: OpenWindow, pid: str
     const score = scoreOf(pid, a.id);
     const p = 0.25 + 0.004 * (score - CUTOFF) + (hasLoan(score) ? 0.45 : 0);
     return { delayMs, v: rand() < p ? 0 : 1 };
+  }
+
+  // a form: a short plan, the same for every simulated pair but numbered
+  if (a.type === 'form') {
+    const n = armOf(pid, 'bot-' + a.id, 90) + 10;
+    return { delayMs, v: 0, t: JSON.stringify(a.fields.map((f: { label: string }) => `${f.label}: simulated answer ${n}`)) };
   }
 
   // birthday lottery: 195 of 366 birthdays were called up

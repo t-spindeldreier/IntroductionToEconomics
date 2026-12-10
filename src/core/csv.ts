@@ -58,6 +58,8 @@ export function responsesCsv(x: ExportInput): string {
     } else if (a?.type === 'cutoff') {
       arm = scoreOf(r.pid, a.id); // the test score this phone was dealt
       label = r.v === 0 ? 'enrol' : 'do not enrol';
+    } else if (a?.type === 'form') {
+      label = r.t ?? null; // the fields as a JSON list of texts
     } else if (a?.type === 'end') {
       label = String(r.v + 1); // the rating as the student saw it: 1 (worst) to 5 (best)
     }

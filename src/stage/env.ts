@@ -14,6 +14,8 @@ export interface StageEnv {
   frame: Frame;
   activity: Activity;
   joinUrl: string;
+  /** Position inside a frame that steps on its own (the answers of a form). */
+  sub: number;
 }
 
 /** A stage view draws the projector picture for one frame. */

@@ -22,6 +22,7 @@ import {
 import { fromFs } from '../data/convert';
 import { stageViews } from '../activities/stageViews';
 import { joinBlock, stageCountdown, type StageEnv } from './env';
+import { formCount } from '../activities/form/stage';
 
 const auth = getAuth(app);
 if (USE_EMULATOR) connectAuthEmulator(auth, `http://${location.hostname}:9099`, { disableWarnings: true });
@@ -226,7 +227,8 @@ async function openRoom(code: string): Promise<void> {
   controller = ctl;
 
   const joinUrl = `${location.origin}${location.pathname}?r=${code}`;
-  const ui = { join: false, panel: false, includeFakes: false, busy: '' };
+  // sub: which answer of a form is on the screen; it starts again at the first one in every new frame.
+  const ui = { join: false, panel: false, includeFakes: false, busy: '', sub: 0, subFrame: -1 };
   const stageEl = h('div', { class: 'stage' });
   replaceContent(root, stageEl);
 
@@ -247,8 +249,8 @@ async function openRoom(code: string): Promise<void> {
       if (ctl.missing) location.hash = '#/stage';
       return;
     }
-    const frame = ctl.session.frames[room.frame];
-    const env: StageEnv = { ctl, session: ctl.session, room, frame, activity: ctl.session.activities[frame.id], joinUrl };
+    const env = envOf(room);
+    const frame = env.frame;
     const next = nextLabel(ctl.session, room.frame);
     const hasOwnCountdown = frame.type === 'prompt' || (frame.type === 'choice' && frame.phase === 'open');
     const section = frame.section >= 0 ? ctl.session.sections[frame.section] : null;
@@ -272,6 +274,27 @@ async function openRoom(code: string): Promise<void> {
         h('span', { class: 'next-hint' }, `${S.next}: ${next ?? S.endOfSession}`)),
       ui.join ? h('div', { class: 'overlay', onclick: () => { ui.join = false; draw(); } }, joinBlock(env)) : null,
       ui.panel ? panel(env) : null);
+  };
+
+  const envOf = (room: NonNullable<StageController['room']>): StageEnv => {
+    if (room.frame !== ui.subFrame) {
+      ui.subFrame = room.frame;
+      ui.sub = 0;
+    }
+    const frame = ctl.session.frames[room.frame];
+    return { ctl, session: ctl.session, room, frame, activity: ctl.session.activities[frame.id], joinUrl, sub: ui.sub };
+  };
+
+  /** Arrow keys inside a frame that steps on its own. True if the key press was used there. */
+  const stepInside = (direction: 1 | -1): boolean => {
+    if (!ctl.room) return false;
+    const env = envOf(ctl.room);
+    if (env.frame.type !== 'form' || env.frame.phase !== 'browse') return false;
+    const next = ui.sub + direction;
+    if (next < 0 || next >= formCount(env)) return false;
+    ui.sub = next;
+    draw();
+    return true;
   };
 
   const run = async (label: string, action: () => Promise<unknown>) => {
@@ -351,8 +374,8 @@ async function openRoom(code: string): Promise<void> {
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     if (key === 'h') { ui.panel = !ui.panel; return draw(); }
     if (ui.panel) return; // while the panel is open, the arrow keys do nothing by accident
-    if (key === 'ArrowRight' || key === ' ' || key === 'PageDown') { e.preventDefault(); void ctl.next(); }
-    else if (key === 'ArrowLeft' || key === 'PageUp') { e.preventDefault(); void ctl.prev(); }
+    if (key === 'ArrowRight' || key === ' ' || key === 'PageDown') { e.preventDefault(); if (!stepInside(1)) void ctl.next(); }
+    else if (key === 'ArrowLeft' || key === 'PageUp') { e.preventDefault(); if (!stepInside(-1)) void ctl.prev(); }
     else if (key === 'j') { ui.join = !ui.join; draw(); }
     else if (key === 't') void ctl.toggleTimer();
     else if (key === '+' || key === '=') void ctl.addTime();

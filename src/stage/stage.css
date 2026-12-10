@@ -365,3 +365,16 @@
 .check { display: block; margin: 0.3rem 0 0.8rem; }
 .did-panel .change-table tbody th { white-space: nowrap; }
 .did-panel .change-table td { padding-left: 0.3vw; }
+
+/* prompts: heading, and several answers revealed one by one */
+.prompt-title { margin: 0 0 0.6vw; color: var(--brand); font-weight: 800; letter-spacing: 0.02em; }
+.reveal-stack { display: flex; flex-direction: column; gap: 1.2vw; max-width: 85vw; }
+.reveal-stack .answer-card.compact .answer-text { font-size: 1.9vw; }
+.stage .pill-row .pill { font-size: 1.7vw; }
+.stage .pill-phone { font-size: 2vw; }
+
+/* the RCT design form: one pair's answers at a time */
+.form-answer { display: grid; grid-template-columns: minmax(12vw, auto) 1fr; gap: 1vw 2vw; max-width: 88vw; font-size: 2vw; }
+.form-answer dt { font-weight: 800; color: var(--brand); }
+.form-answer dd { margin: 0; white-space: pre-wrap; }
+.form-fields { font-size: 2vw; margin: 0; }

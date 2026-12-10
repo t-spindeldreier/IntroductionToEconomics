@@ -52,6 +52,7 @@ export interface Identity {
 export interface Answer {
   v: number;
   p1?: number;
+  t?: string;
   state: 'pending' | 'ok' | 'late';
 }
 
@@ -281,9 +282,9 @@ export class PhoneClient {
    * "pending" until the server confirms, and then as "ok". If the phone is
    * offline, the SDK keeps trying; the promise settles when the server answers.
    */
-  async submit(key: string, v: number, p1?: number): Promise<void> {
+  async submit(key: string, v: number, p1?: number, t?: string): Promise<void> {
     if (!this.me || this.answers[key]) return;
-    this.answers[key] = { v, ...(p1 === undefined ? {} : { p1 }), state: 'pending' };
+    this.answers[key] = { v, ...(p1 === undefined ? {} : { p1 }), ...(t === undefined ? {} : { t }), state: 'pending' };
     this.save();
     this.emit();
     await this.send(key);
@@ -298,6 +299,7 @@ export class PhoneClient {
         pid: this.me!.pid,
         v: answer.v,
         ...(answer.p1 === undefined ? {} : { p1: answer.p1 }),
+        ...(answer.t === undefined ? {} : { t: answer.t }),
         at: serverTimestamp(),
       });
       answer.state = 'ok';

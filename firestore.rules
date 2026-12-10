@@ -115,12 +115,20 @@ service cloud.firestore {
         && (
           (open.type == 'choice' && validChoice(open, d))
           || (open.type == 'guess' && validGuess(open, d))
+          || (open.type == 'form' && validForm(d))
         );
     }
 
     function validChoice(open, d) {
       return d.keys().hasOnly(['pid', 'v', 'at'])
         && d.v is int && d.v >= 0 && d.v < open.n;
+    }
+
+    // A form: the fields as one JSON text. The stage parses it and shows it as text only.
+    function validForm(d) {
+      return d.keys().hasOnly(['pid', 'v', 't', 'at'])
+        && d.v == 0
+        && d.t is string && d.t.size() > 0 && d.t.size() <= 5000;
     }
 
     function validGuess(open, d) {

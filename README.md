@@ -199,10 +199,13 @@ the time left. Ties are broken by the lower total response time.
 | `timer` | countdown in seconds; `autostart: false` if it should wait for T |
 | `reveal` | hidden second text (a model answer, the real study), shown by the next press |
 | `revealTitle` | heading of that text; default "Answer" |
+| `reveals` | instead of `reveal`: a list of `{ title, text }`, one more card per key press ("In general", then "In the worm study"); the earlier cards stay |
+| `title` | a heading above the prompt |
+| `phoneShows` | id of a `schools` activity: the phones keep showing their own numbers from it, and the stage adds "Look at your phone" |
 | `image`, `revealImage` | file name of a figure shown with the prompt or with the hidden text, on the projector only |
 | `mode` | how students work on it, shown as a label on stage and phones: `pair` (with your neighbour), `group`, `discuss` (class discussion), `paper` (on paper, on your own) or `think` |
 
-Guess and choice questions carry the label "On your phone" by themselves.
+Guess and choice questions carry the label "Look at your phone" by themselves; guess questions show their `stageText` on the phones as well.
 
 **lobby**, **podium**, **end** need no declaration; just use them in `steps`.
 
@@ -322,6 +325,15 @@ enrolling above the line and not enrolling below. **It is the one slide you can 
 hand:** drag in the plot, or press ↑ and ↓, to narrow or widen the window around the
 cutoff. Only students inside the window are compared; the shares and the jump above the
 plot follow. Phones do not see the window, and → still goes to the next slide.
+
+**Form (design your own experiment).** `type: form` with `text`, optional `title` and
+`mode`, and 2 to 8 `fields`, each `{ label, hint }` (the hint is the grey example text in
+the empty field). Students, usually one phone per pair, fill in every field and send them
+together (at most `maxLength` characters per field, default 300). Phases: `open`, then
+`browse`: **in `browse` every → shows the next answer**, one per slide and without
+nicknames; after the last answer → goes on to the next step, and ← goes back. Answers
+appear oldest first; the CSV export has them in `answer_label`, and the study slides list
+them all.
 
 **Birthday lottery.** `type: lottery` with a `text` (and optionally `cutoff`, default
 195, and `takeaway`): every student picks day and month of their birthday, and the

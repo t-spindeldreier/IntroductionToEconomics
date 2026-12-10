@@ -3,7 +3,7 @@
 
 import { S } from '../../strings';
 import { h } from '../../ui/dom';
-import { answerStatus, waiting, type PhoneViewFn } from '../../phone/env';
+import { answerStatus, waiting, type PhoneEnv, type PhoneViewFn } from '../../phone/env';
 import { PILLS, SCHOOLS, coinPick, compare, has, validPick } from './def';
 
 const pct = (x: number) => `${x.toFixed(1)}%`;
@@ -72,7 +72,13 @@ export const schoolsPhone: PhoneViewFn = (view, env) => {
   }
   return h('div', { class: 'card' },
     h('p', { class: 'question' }, S.oneYearLater),
-    result(S.youChose, answer.v),
-    view.phase === 'coin' ? result(S.coinChose, coinPick(env.me.pid, key)) : null,
+    ...ownResults(key, env, view.phase === 'coin'),
     h('p', { class: 'muted' }, S.lookAtScreen));
 };
+
+/** This phone's own comparison (and the coin's), for the school game and for prompts that refer to it. */
+export function ownResults(key: string, env: PhoneEnv, coin = false): HTMLElement[] {
+  const answer = env.client.answers[key];
+  if (!answer || !validPick(answer.v)) return [h('p', { class: 'muted' }, S.noDecision)];
+  return [result(S.youChose, answer.v), ...(coin ? [result(S.coinChose, coinPick(env.me.pid, key))] : [])];
+}

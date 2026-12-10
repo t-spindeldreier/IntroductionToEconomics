@@ -84,7 +84,9 @@ export const guessPhone: PhoneViewFn = (view, env) => {
   return h('form', { class: 'card', onsubmit: submit, novalidate: true },
     hinted ? h('p', { class: 'quote hint-box' }, rich(String(view.hint))) : null,
     first ? h('p', { class: 'muted' }, `${S.firstGuess}: ${formatNumber(first.v)}`) : null,
-    h('label', { class: 'question' }, before, after !== undefined ? input : null, after ?? ''),
+    // The question as on the screen; skipped when part 1 has already put it in its own words.
+    view.q && !view.part1 ? h('p', { class: 'question' }, rich(String(view.q))) : null,
+    h('label', { class: view.q && !view.part1 ? 'guess-label' : 'question' }, before, after !== undefined ? input : null, after ?? ''),
     after === undefined ? input : null,
     echo, error, send);
 };

@@ -11,6 +11,7 @@ import { scatterSvg, summariseBar } from '../../src/core/scatter';
 import { toCsv } from '../../src/core/csv';
 import { examBankHtml, studySlidesHtml } from '../../src/core/handout';
 import { summariseChange, summariseGuess } from '../../src/activities/guess/def';
+import { formAnswers } from '../../src/activities/form/def';
 
 describe('sha256 and identity', () => {
   it('matches known SHA-256 values', () => {
@@ -437,7 +438,28 @@ describe('the school game and the cutoff game', () => {
     expect(r.ok, JSON.stringify(r)).toBe(true);
     if (!r.ok) return;
     expect(r.session.frames.filter((f) => f.id === 'pills').map((f) => f.phase)).toEqual(['brief', 'open', 'closed', 'year', 'picks', 'coin']);
-    expect(r.session.frames.filter((f) => f.id === 'loan').map((f) => f.phase)).toEqual(['open', 'closed', 'plot', 'real']);
-    expect(r.session.exam.length).toBe(10);
+    expect(r.session.frames.filter((f) => f.id === 'c-random').map((f) => f.phase)).toEqual(['show', 'reveal1', 'reveal2']);
+    expect(r.session.frames.filter((f) => f.id === 'design').map((f) => f.phase)).toEqual(['open', 'browse']);
+    expect(r.session.activities.quiz.timed).toBeNull(); // no countdown in this session
+    expect(r.session.exam.length).toBe(9);
+  });
+});
+
+describe('the form', () => {
+  const resp = (t: unknown, at: number) => ({ key: 'design', pid: 'p' + at, v: 0, t, at, fake: false }) as any;
+  it('reads answers oldest first and skips broken or empty ones', () => {
+    const answers = formAnswers([
+      resp(JSON.stringify(['b', 'B']), 2), resp(JSON.stringify(['a', 'A']), 1), resp('not json', 3),
+      resp(JSON.stringify(['only one']), 4), resp(JSON.stringify([' ', '']), 5), resp(JSON.stringify([1, 2]), 6), resp(undefined, 7),
+    ], 2);
+    expect(answers).toEqual([['a', 'A'], ['b', 'B']]);
+  });
+  it('validates fields and opens a form window', () => {
+    const r = compileSession({ title: 't', activities: { d: { type: 'form', text: 'Plan', fields: [{ label: 'A' }, { label: 'B', hint: 'e.g.' }] } }, steps: ['d'] });
+    expect(r.ok, JSON.stringify(r)).toBe(true);
+    if (!r.ok) return;
+    expect(r.session.frames.map((f) => f.phase)).toEqual(['open', 'browse']);
+    const bad = compileSession({ title: 't', activities: { d: { type: 'form', text: 'Plan', fields: [{ label: 'A' }] } }, steps: ['d'] });
+    expect(bad.ok).toBe(false);
   });
 });

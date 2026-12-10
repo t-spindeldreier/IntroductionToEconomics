@@ -10,6 +10,7 @@ import { lotteryStage } from './lottery/stage';
 import { restaurantStage } from './restaurant/stage';
 import { schoolsStage } from './schools/stage';
 import { cutoffStage } from './cutoff/stage';
+import { formStage } from './form/stage';
 import { bulletsStage, endStage, introStage, lobbyStage, pictureStage, podiumStage, sectionStage } from './simple/stage';
 
 export const stageViews: Record<string, StageViewFn> = {
@@ -26,6 +27,7 @@ export const stageViews: Record<string, StageViewFn> = {
   restaurant: restaurantStage,
   schools: schoolsStage,
   cutoff: cutoffStage,
+  form: formStage,
   podium: podiumStage,
   section: sectionStage,
   end: endStage,

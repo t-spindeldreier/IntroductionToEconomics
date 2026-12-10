@@ -201,6 +201,7 @@ export class StageController {
             if (!snap.metadata.fromCache && !change.doc.metadata.hasPendingWrites) this.meter.reads++;
             if (!this.byKey.has(key)) this.byKey.set(key, new Map());
             this.byKey.get(key)!.set(d.pid, { key, pid: d.pid, v: d.v, ...(d.p1 === undefined ? {} : { p1: d.p1 }),
+              ...(typeof d.t === 'string' ? { t: d.t } : {}),
               at: d.at, fake: d.fake === true, docId });
           }
         }
@@ -460,7 +461,8 @@ export class StageController {
         if (this.room?.open?.key !== open.key || !this.participants.has(p.pid) || this.stopped) return;
         this.botQueue.push({
           docId: tag,
-          data: { pid: p.pid, v: answer.v, ...(answer.p1 === undefined ? {} : { p1: answer.p1 }), at: SERVER_TIME, fake: true },
+          data: { pid: p.pid, v: answer.v, ...(answer.p1 === undefined ? {} : { p1: answer.p1 }),
+            ...(answer.t === undefined ? {} : { t: answer.t }), at: SERVER_TIME, fake: true },
         });
         this.botTimer ??= setTimeout(() => void this.flushBots(), 300);
       }, answer.delayMs);

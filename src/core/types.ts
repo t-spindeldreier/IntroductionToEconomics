@@ -6,10 +6,10 @@
 /** What phones may currently answer. Checked by the security rules on every response. */
 export interface OpenWindow {
   key: string; // activity id, or "<activity id>-<item number>" for choice items
-  type: 'guess' | 'choice';
+  type: 'guess' | 'choice' | 'form';
   opensAt: number; // server time
   durationMs: number | null; // null = open until the tutor moves on
-  n?: number; // choice: number of options
+  n?: number; // choice: number of options; form: number of fields
   min?: number; // guess: allowed range
   max?: number;
   xmin?: boolean; // guess: true = the minimum itself is not allowed
@@ -66,6 +66,7 @@ export interface Resp {
   pid: string;
   v: number; // the guess, or the 0-based option index
   p1?: number; // guess part 1: index of the chosen option (0 = first)
+  t?: string; // form: the fields as a JSON list of texts
   at: number; // server time
   fake: boolean;
 }

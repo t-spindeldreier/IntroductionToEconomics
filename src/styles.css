@@ -182,3 +182,11 @@ ul.points li::marker { color: var(--good); }
   .status.pending { animation: pulse 1.2s ease-in-out infinite; }
   @keyframes pulse { 50% { opacity: 0.45; } }
 }
+
+/* "Look at your phone": the step where students read or type on their phones */
+.pill-phone { color: #fff; background: var(--brand); font-size: 1em; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 0.6em; align-items: center; }
+.guess-label { font-size: 1.1rem; line-height: 1.5; }
+.form-field { display: flex; flex-direction: column; gap: 0.3em; }
+.form-label { font-weight: 700; }
+.form-input { font: inherit; font-size: 1rem; padding: 0.5em 0.6em; border: 1.5px solid #c9c9d1; border-radius: 10px; resize: vertical; width: 100%; box-sizing: border-box; }

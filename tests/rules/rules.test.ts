@@ -204,6 +204,20 @@ describe('responses: valid types, ranges and lengths', () => {
     await assertFails(setDoc(rDoc(student(), 'anchor', ann), guessAnswer(ann, 40)));
     await assertSucceeds(setDoc(rDoc(student(), 'anchor', ann), { pid: pidOf(ann), v: 0, at: serverTimestamp() }));
   });
+  it('form: one text of limited length, v = 0, nothing else', async () => {
+    await setRoom({ open: { key: 'design', type: 'form', opensAt: seconds(-5), durationMs: null, n: 5 } });
+    const answer = (t: unknown, extra: object = {}) => ({ pid: pidOf(ann), v: 0, t, at: serverTimestamp(), ...extra });
+    const bad: [unknown, object?][] = [[''], ['x'.repeat(5001)], [['a', 'b']], [42], ['["a"]', { v: 1 }], ['["a"]', { fake: true }]];
+    for (const [t, extra] of bad) {
+      await assertFails(setDoc(rDoc(student(), 'design', ann), answer(t, extra)));
+    }
+    await assertFails(setDoc(rDoc(student(), 'design', ann), { pid: pidOf(ann), v: 0, at: serverTimestamp() }));
+    await assertSucceeds(setDoc(rDoc(student(), 'design', ann), answer(JSON.stringify(['a', 'b', 'c', 'd', 'e']))));
+  });
+  it('a text is refused where a choice or a guess is open', async () => {
+    await setRoom({ open: choiceOpen() });
+    await assertFails(setDoc(rDoc(student(), 'quiz-1', ann), choiceAnswer(ann, 1, { t: 'hello' })));
+  });
   it('rejects malformed document ids', async () => {
     await setRoom({ open: choiceOpen() });
     const db = student();
