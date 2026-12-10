@@ -18,7 +18,7 @@ export const promptStage: StageViewFn = (env) => {
     const shown = a.reveals.slice(0, Number(phase.slice(6)));
     return h('div', { class: 'view' },
       heading(a.title),
-      h('p', { class: 'prompt-before' }, rich(a.text)),
+      a.text ? h('p', { class: 'prompt-before' }, rich(a.text)) : null,
       h('div', { class: 'reveal-stack' }, shown.map((r: { title: string; text: string }) =>
         h('div', { class: 'answer-card compact' },
           h('p', { class: 'answer-label' }, rich(r.title)),

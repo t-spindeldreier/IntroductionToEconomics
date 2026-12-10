@@ -321,7 +321,7 @@ export function studySlidesHtml(session: Session, live: LiveData | null, code: s
 
     if (a.type === 'prompt') {
       slide(`${kicker}${a.mode ? ` · ${MODES[a.mode] ?? ''}` : ''}`,
-        `<h2>${rich(a.text)}</h2>${img(session.images[a.revealImage ?? a.image])}
+        `<h2>${rich(a.text ?? a.title ?? '')}</h2>${img(session.images[a.revealImage ?? a.image])}
         ${a.reveal ? `<div class="answer"><p class="label">${esc(a.revealTitle ?? 'Answer')}</p>${block(a.reveal)}</div>` : ''}
         ${(a.reveals ?? []).map((r: { title: string; text: string }) => `<div class="answer"><p class="label">${esc(r.title)}</p>${block(r.text)}</div>`).join('')}`);
     }

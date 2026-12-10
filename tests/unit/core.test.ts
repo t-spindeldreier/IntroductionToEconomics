@@ -438,7 +438,8 @@ describe('the school game and the cutoff game', () => {
     expect(r.ok, JSON.stringify(r)).toBe(true);
     if (!r.ok) return;
     expect(r.session.frames.filter((f) => f.id === 'pills').map((f) => f.phase)).toEqual(['brief', 'open', 'closed', 'year', 'picks', 'coin']);
-    expect(r.session.frames.filter((f) => f.id === 'c-random').map((f) => f.phase)).toEqual(['show', 'reveal1', 'reveal2']);
+    expect(r.session.frames.filter((f) => f.id === 'c-random').map((f) => f.phase)).toEqual(['reveal1', 'reveal2']); // answers only, no question
+    expect(r.session.frames.filter((f) => f.id === 'c-balance').map((f) => f.phase)).toEqual(['show', 'reveal1', 'reveal2']);
     expect(r.session.frames.filter((f) => f.id === 'design').map((f) => f.phase)).toEqual(['open', 'browse']);
     expect(r.session.activities.quiz).toBeUndefined(); // no quiz in this session
     expect(r.session.exam.length).toBe(8);

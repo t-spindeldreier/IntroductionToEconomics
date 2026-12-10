@@ -12,7 +12,7 @@ export const promptPhone: PhoneViewFn = (view, env) => {
   return h('div', { class: 'card' },
     view.title ? h('p', { class: 'answer-label' }, rich(String(view.title))) : null,
     modePill(view.mode as string | null),
-    h('p', { class: revealed ? 'muted' : 'question' }, rich(String(view.text))),
+    view.text ? h('p', { class: revealed ? 'muted' : 'question' }, rich(String(view.text))) : null,
     view.shows ? h('div', null, ...ownResults(String(view.shows), env)) : null,
     ...reveals.map((r) => h('div', { class: 'reveal-text' },
       h('p', { class: 'answer-label' }, rich(String(r.title))),

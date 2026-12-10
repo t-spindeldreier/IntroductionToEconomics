@@ -12,7 +12,8 @@
 //                pair, group, discuss, paper or think
 //   title        optional heading above the prompt
 //   reveals      instead of reveal: a list of { title, text }, one more per key press
-//                (phases reveal1, reveal2, ...); earlier ones stay on the screen
+//                (phases reveal1, reveal2, ...); earlier ones stay on the screen.
+//                With reveals, text may be left out: the slide then starts with the first card
 //   phoneShows   id of a schools activity: phones also show their own result of it,
 //                and the stage says "Look at your phone"
 //   image        file name of a figure shown with the prompt (projector only)
@@ -49,7 +50,7 @@ export const promptDef: ActivityDef = {
     }
     if (a.mode !== undefined && !(a.mode in S.mode)) v.at('mode').err(`must be one of: ${Object.keys(S.mode).join(', ')}`);
     v.text(a, 'revealTitle', { max: 60 });
-    v.text(a, 'text', { required: true, max: 700 });
+    v.text(a, 'text', { required: !a.reveals, max: 700 });
     v.text(a, 'reveal', { max: 900 });
     v.text(a, 'label', { max: 60 });
     v.text(a, 'image', { max: 120 });
@@ -67,7 +68,7 @@ export const promptDef: ActivityDef = {
   },
 
   itemCount: () => 0,
-  phases: (a) => ['show', ...(a.reveals ? a.reveals.map((_: unknown, i: number) => `reveal${i + 1}`) : a.reveal ? ['reveal'] : [])],
+  phases: (a) => [...(a.text ? ['show'] : []), ...(a.reveals ? a.reveals.map((_: unknown, i: number) => `reveal${i + 1}`) : a.reveal ? ['reveal'] : [])],
   defaultPhases(a) {
     return this.phases(a);
   },
@@ -76,7 +77,7 @@ export const promptDef: ActivityDef = {
     if (phase === 'reveal' || !a.reveals) return S.phase.reveal;
     return S.phase.revealStep(Number(phase.slice(6)), a.reveals.length);
   },
-  stepLabel: (a) => `${S.step.prompt}: ${a.label ?? shorten(a.text, 44)}`,
+  stepLabel: (a) => `${S.step.prompt}: ${a.label ?? shorten(a.text ?? a.title ?? a.reveals?.[0]?.title ?? '', 44)}`,
 
   // The view for phones carries the texts only, never the figures.
   enter({ activity: a, frame }: EnterContext): FramePatch {
@@ -84,7 +85,7 @@ export const promptDef: ActivityDef = {
       ...(a.phoneShows ? { shows: a.phoneShows } : {}) };
     if (a.reveals && frame.phase !== 'show') {
       const n = Number(frame.phase.slice(6));
-      return { view: { ...base, phase: frame.phase, text: a.text, reveals: a.reveals.slice(0, n) } };
+      return { view: { ...base, phase: frame.phase, text: a.text ?? null, reveals: a.reveals.slice(0, n) } };
     }
     if (frame.phase === 'reveal') {
       return { view: { ...base, phase: 'reveal', text: a.text, reveal: a.reveal, revealTitle: a.revealTitle ?? null } };
