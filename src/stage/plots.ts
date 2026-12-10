@@ -22,9 +22,13 @@ export interface DotRow {
  * One row of dots per arm on a shared log axis. Values outside the axis are
  * pinned to its edge. Dots that would overlap are stacked.
  */
-export function dotPlot(rows: DotRow[], axis: { min: number; max: number; scale?: string },
-  truth: { value: number; label: string } | null): SVGElement {
-  const W = 1600, left = 40, right = 40, rowH = rows.length >= 3 ? 140 : 190, top = truth ? 70 : 30, axisH = 70;
+export function dotPlot(rows: DotRow[], axis: { min: number; max: number; scale?: string; step?: number },
+  truth: { value: number; label: string } | null,
+  /** Larger plots: taller rows, bigger dots and text (the school game, where the plot is the slide). */
+  opts: { rowH?: number; r?: number; font?: number } = {}): SVGElement {
+  const font = opts.font ?? 34;
+  const W = 1600, left = 40, right = 40, rowH = opts.rowH ?? (rows.length >= 3 ? 140 : 190),
+    top = truth ? 30 + font * 1.2 : 30, axisH = font * 2;
   const plotW = W - left - right;
   const H = top + rows.length * rowH + axisH;
   const linear = axis.scale === 'linear';
@@ -40,7 +44,8 @@ export function dotPlot(rows: DotRow[], axis: { min: number; max: number; scale?
   // times each when the axis spans less than three powers of ten.
   const ticks: number[] = [];
   if (linear) {
-    for (let i = 0; i <= 5; i++) ticks.push(axis.min + ((axis.max - axis.min) * i) / 5);
+    if (axis.step) for (let v = axis.min; v <= axis.max + 1e-9; v += axis.step) ticks.push(v);
+    else for (let i = 0; i <= 5; i++) ticks.push(axis.min + ((axis.max - axis.min) * i) / 5);
   } else {
     const dense = Math.log10(axis.max / axis.min) < 3;
     for (let p = Math.floor(Math.log10(axis.min)); p <= Math.ceil(Math.log10(axis.max)); p++) {
@@ -53,11 +58,11 @@ export function dotPlot(rows: DotRow[], axis: { min: number; max: number; scale?
   for (const v of ticks) {
     root.append(
       svg('line', { x1: x(v), x2: x(v), y1: top, y2: top + rows.length * rowH, stroke: GRID, 'stroke-width': 2 }),
-      svg('text', { x: x(v), y: H - 22, 'text-anchor': 'middle', 'font-size': 34, fill: INK }, formatNumber(v)),
+      svg('text', { x: x(v), y: H - font * 0.6, 'text-anchor': 'middle', 'font-size': font, fill: INK }, formatNumber(v)),
     );
   }
 
-  const r = 11;
+  const r = opts.r ?? 11;
   rows.forEach((row, i) => {
     const cy = top + i * rowH + rowH / 2;
     const colour = ARM_COLOURS[i % ARM_COLOURS.length];
@@ -89,7 +94,7 @@ export function dotPlot(rows: DotRow[], axis: { min: number; max: number; scale?
     const anchor = tx > W * 0.7 ? 'end' : tx < W * 0.3 ? 'start' : 'middle';
     root.append(
       svg('line', { x1: tx, x2: tx, y1: top - 14, y2: top + rows.length * rowH, stroke: INK, 'stroke-width': 4, 'stroke-dasharray': '14 10' }),
-      svg('text', { x: tx, y: 40, 'text-anchor': anchor, 'font-size': 40, 'font-weight': 700, fill: INK }, truth.label),
+      svg('text', { x: tx, y: font * 1.15, 'text-anchor': anchor, 'font-size': font * 1.15, 'font-weight': 700, fill: INK }, truth.label),
     );
   }
   return root;

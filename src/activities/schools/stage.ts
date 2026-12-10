@@ -9,7 +9,7 @@ import { modePill } from '../../ui/pill';
 import { EFFECT, PILLS, SCHOOLS, summariseSchools, yearTakeawayOf } from './def';
 
 const signed = (x: number | null) => (x === null ? '–' : `${x > 0.049 ? '+' : x < -0.049 ? '−' : ''}${Math.abs(x).toFixed(1)}`);
-const AXIS = { min: -20, max: 30, scale: 'linear' };
+const AXIS = { min: -10, max: 20, scale: 'linear', step: 5 };
 
 /** The 12 schools with last year's attendance; with `picked`, how many phones gave each one pills. */
 function schoolList(picked: number[] | null, n: number): HTMLElement {
@@ -61,12 +61,17 @@ export const schoolsStage: StageViewFn = (env) => {
       h('p', { class: 'median-value' }, signed(value)),
       h('p', { class: 'muted' }, `${S.medianDifference} · ${S.managersNgo(s.n)}`));
   const text = coin ? a.takeaway : yearTakeawayOf(a, s.low);
+  // The plot takes most of the slide; the medians and the takeaway sit in a column next to it.
   return h('div', { class: 'view schools-view' },
     h('div', { class: 'pill-row' }, modePill('phone')),
     h('h1', { class: 'headline' }, coin ? S.sameSchoolsCoin : S.oneYearLater),
     h('p', { class: 'kicker' }, coin ? S.schoolsCompared : S.oneYearLaterSub),
-    h('div', { class: 'medians' }, card(0, S.youChose, s.handMedian), coin ? card(1, S.coinChose, s.coinMedian) : null),
-    dotPlot(rows, AXIS, coin ? { value: EFFECT, label: S.truePillEffect(signed(EFFECT)) } : null),
-    text ? h('div', { class: 'answer-card compact' }, points(text, 'answer-text'))
-      : h('p', { class: 'plot-note muted' }, '▏ = ', S.median));
+    h('div', { class: 'schools-body' },
+      h('div', { class: 'schools-plot' },
+        dotPlot(rows, AXIS, coin ? { value: EFFECT, label: S.truePillEffect(signed(EFFECT)) } : null,
+          { rowH: coin ? 300 : 520, r: 22, font: 54 }),
+        h('p', { class: 'plot-note muted' }, '▏ = ', S.median)),
+      h('div', { class: 'schools-side' },
+        h('div', { class: 'medians' }, card(0, S.youChose, s.handMedian), coin ? card(1, S.coinChose, s.coinMedian) : null),
+        text ? h('div', { class: 'answer-card compact' }, points(text, 'answer-text')) : null)));
 };

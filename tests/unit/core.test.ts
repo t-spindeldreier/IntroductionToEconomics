@@ -440,7 +440,7 @@ describe('the school game and the cutoff game', () => {
     expect(r.session.frames.filter((f) => f.id === 'pills').map((f) => f.phase)).toEqual(['brief', 'open', 'closed', 'year', 'picks', 'coin']);
     expect(r.session.frames.filter((f) => f.id === 'c-random').map((f) => f.phase)).toEqual(['show', 'reveal1', 'reveal2']);
     expect(r.session.frames.filter((f) => f.id === 'design').map((f) => f.phase)).toEqual(['open', 'browse']);
-    expect(r.session.activities.quiz.timed).toBeNull(); // no countdown in this session
+    expect(r.session.activities.quiz).toBeUndefined(); // no quiz in this session
     expect(r.session.exam.length).toBe(8);
     expect(r.session.activities.design.show).toBe(5);
   });
