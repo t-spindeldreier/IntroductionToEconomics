@@ -378,3 +378,5 @@
 .form-answer dt { font-weight: 800; color: var(--brand); }
 .form-answer dd { margin: 0; white-space: pre-wrap; }
 .form-fields { font-size: 2vw; margin: 0; }
+.form-answer.long { font-size: 1.5vw; }
+.form-answer.very-long { font-size: 1.15vw; }

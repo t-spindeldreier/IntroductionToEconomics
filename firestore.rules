@@ -128,7 +128,7 @@ service cloud.firestore {
     function validForm(d) {
       return d.keys().hasOnly(['pid', 'v', 't', 'at'])
         && d.v == 0
-        && d.t is string && d.t.size() > 0 && d.t.size() <= 5000;
+        && d.t is string && d.t.size() > 0 && d.t.size() <= 10000;
     }
 
     function validGuess(open, d) {

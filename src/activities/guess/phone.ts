@@ -3,7 +3,7 @@
 import { S } from '../../strings';
 import { h, rich } from '../../ui/dom';
 import { armOf } from '../../core/identity';
-import { formatNumber, parseGuess } from '../../core/stats';
+import { formatNumber, parseGuess, withUnit } from '../../core/stats';
 import { answerStatus, waiting, type PhoneViewFn } from '../../phone/env';
 import { part1Text } from './def';
 
@@ -30,13 +30,13 @@ export const guessPhone: PhoneViewFn = (view, env) => {
       hinted ? h('p', { class: 'quote' }, rich(String(view.hint))) : null,
       revealed ? h('p', { class: 'badge' }, S.youHadVersion(arm.label)) : null,
       revealed && view.part1 ? h('p', { class: 'quote' }, rich(part1Text(view, arm.anchor))) : null,
-      answer?.state === 'ok' ? h('p', { class: 'muted' }, `${S.yourGuess}: ${formatNumber(answer.v)}`) : null,
+      answer?.state === 'ok' ? h('p', { class: 'muted' }, `${S.yourGuess}: ${withUnit(formatNumber(answer.v), view.unit as string | null)}`) : null,
     );
   }
 
   if (answer) {
     return h('div', { class: 'card' }, answerStatus(answer),
-      h('p', { class: 'big-value' }, formatNumber(answer.v)),
+      h('p', { class: 'big-value' }, withUnit(formatNumber(answer.v), view.unit as string | null)),
       h('p', { class: 'muted' }, S.lookAtScreen));
   }
 

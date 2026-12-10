@@ -4,7 +4,10 @@ import { S } from '../../strings';
 import { h, rich } from '../../ui/dom';
 import { modePill } from '../../ui/pill';
 import { answerCount, type StageViewFn } from '../../stage/env';
-import { formAnswers } from './def';
+import { formSample } from './def';
+import type { Activity, Resp } from '../../core/types';
+
+const shownOf = (a: Activity, responses: Resp[], room: string) => formSample(responses, a.fields.length, a.show, `${a.id}:${room}`);
 
 export const formStage: StageViewFn = (env) => {
   const a = env.activity;
@@ -17,17 +20,19 @@ export const formStage: StageViewFn = (env) => {
       h('ul', { class: 'form-fields' }, a.fields.map((f: { label: string }) => h('li', null, f.label))),
       answerCount(env.ctl.responses(a.id).length));
   }
-  const answers = formAnswers(env.ctl.responses(a.id), a.fields.length);
+  const answers = shownOf(a, env.ctl.responses(a.id), env.room.code);
   if (answers.length === 0) return h('div', { class: 'view centered' }, title, h('h1', { class: 'stage-question' }, S.formNone));
   const i = Math.min(env.sub, answers.length - 1);
+  // Long answers get a smaller font, so that one answer always fits on the slide.
+  const length = answers[i].join('').length;
   return h('div', { class: 'view' },
     title,
     h('p', { class: 'kicker' }, S.formOf(i + 1, answers.length)),
-    h('dl', { class: 'form-answer' }, a.fields.flatMap((f: { label: string }, k: number) =>
+    h('dl', { class: `form-answer ${length > 1500 ? 'very-long' : length > 700 ? 'long' : ''}` }, a.fields.flatMap((f: { label: string }, k: number) =>
       [h('dt', null, f.label), h('dd', null, answers[i][k])])));
 };
 
 /** How many answers the "browse" phase steps through (the stage app needs it for the arrow keys). */
 export function formCount(env: Parameters<StageViewFn>[0]): number {
-  return formAnswers(env.ctl.responses(env.activity.id), env.activity.fields.length).length;
+  return shownOf(env.activity, env.ctl.responses(env.activity.id), env.room.code).length;
 }

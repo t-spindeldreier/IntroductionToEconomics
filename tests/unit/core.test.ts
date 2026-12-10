@@ -11,7 +11,7 @@ import { scatterSvg, summariseBar } from '../../src/core/scatter';
 import { toCsv } from '../../src/core/csv';
 import { examBankHtml, studySlidesHtml } from '../../src/core/handout';
 import { summariseChange, summariseGuess } from '../../src/activities/guess/def';
-import { formAnswers } from '../../src/activities/form/def';
+import { formAnswers, formSample } from '../../src/activities/form/def';
 
 describe('sha256 and identity', () => {
   it('matches known SHA-256 values', () => {
@@ -441,7 +441,8 @@ describe('the school game and the cutoff game', () => {
     expect(r.session.frames.filter((f) => f.id === 'c-random').map((f) => f.phase)).toEqual(['show', 'reveal1', 'reveal2']);
     expect(r.session.frames.filter((f) => f.id === 'design').map((f) => f.phase)).toEqual(['open', 'browse']);
     expect(r.session.activities.quiz.timed).toBeNull(); // no countdown in this session
-    expect(r.session.exam.length).toBe(9);
+    expect(r.session.exam.length).toBe(8);
+    expect(r.session.activities.design.show).toBe(5);
   });
 });
 
@@ -453,6 +454,14 @@ describe('the form', () => {
       resp(JSON.stringify(['only one']), 4), resp(JSON.stringify([' ', '']), 5), resp(JSON.stringify([1, 2]), 6), resp(undefined, 7),
     ], 2);
     expect(answers).toEqual([['a', 'A'], ['b', 'B']]);
+  });
+  it('shows a stable random sample of at most "show" answers', () => {
+    const many = Array.from({ length: 12 }, (_, i) => ({ key: 'design', pid: 'pid' + i, v: 0, t: JSON.stringify(['q' + i, 'x']), at: i, fake: false }));
+    const a = formSample(many, 2, 5, 'design:ABCD');
+    expect(a.length).toBe(5);
+    expect(formSample([...many].reverse(), 2, 5, 'design:ABCD')).toEqual(a); // same order, however they arrive
+    expect(formSample(many, 2, null, 'design:ABCD').length).toBe(12);
+    expect(formSample(many, 2, 5, 'design:WXYZ')).not.toEqual(a); // another room, another draw
   });
   it('validates fields and opens a form window', () => {
     const r = compileSession({ title: 't', activities: { d: { type: 'form', text: 'Plan', fields: [{ label: 'A' }, { label: 'B', hint: 'e.g.' }] } }, steps: ['d'] });

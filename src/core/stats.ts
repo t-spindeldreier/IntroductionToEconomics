@@ -39,6 +39,13 @@ export function parseGuess(text: string): number | null {
 }
 
 /** "1234.5" -> "1,234.5"; at most three significant decimals for small numbers. */
+/** A number with its unit: "$" and "€" go in front ("$3.5"), anything else behind ("13%", "20 hours"). */
+export function withUnit(text: string, unit: string | null | undefined): string {
+  if (!unit) return text;
+  if (unit === '$' || unit === '€' || unit === '£') return unit + text;
+  return unit === '%' ? text + unit : `${text} ${unit}`;
+}
+
 export function formatNumber(x: number): string {
   const digits = Math.abs(x) >= 100 ? 0 : Math.abs(x) >= 10 ? 1 : 2;
   return x.toLocaleString('en-US', { maximumFractionDigits: digits });

@@ -16,6 +16,7 @@
 //   axis            { min, max, scale } of the dot plot; scale is log (default) or linear
 //   revealHeadline  headline for the "versions" reveal
 //   truth           optional { value, label }
+//   unit            optional unit of the answer: "$" or "€" goes in front, anything else behind ("%")
 //   takeaway        one or two sentences shown with the last reveal and in the study slides
 //
 // A before-and-after comparison (difference-in-differences) needs two guesses and
@@ -128,7 +129,8 @@ export const guessDef: ActivityDef = {
 
   validate(a, v) {
     v.only(a, ['type', 'id', 'stageText', 'stageHint', 'part1', 'part1Options', 'part2', 'arms', 'splitBy',
-      'min', 'max', 'exclusiveMin', 'axis', 'revealHeadline', 'truth', 'takeaway', 'before', 'hint', 'hintFor', 'bar']);
+      'min', 'max', 'exclusiveMin', 'axis', 'revealHeadline', 'truth', 'takeaway', 'before', 'hint', 'hintFor', 'bar', 'unit']);
+    v.text(a, 'unit', { max: 12 });
     v.text(a, 'before', { max: 30 });
     v.text(a, 'hint', { max: 200 });
     if (a.bar !== undefined) {
@@ -271,6 +273,7 @@ export const guessDef: ActivityDef = {
           p1opts: a.part1 ? a.part1Options : null,
           part2: a.part2,
           q: a.stageText,
+          unit: a.unit ?? null,
           arms: armsPublic,
           min: a.min,
           max: a.max,
@@ -286,7 +289,7 @@ export const guessDef: ActivityDef = {
     if (frame.phase === 'closed') return { view: base };
 
     // versions / results / truth: phones learn which version they had.
-    const view = { ...base, part1: a.part1 ?? null, arms: armsPublic };
+    const view = { ...base, part1: a.part1 ?? null, arms: armsPublic, unit: a.unit ?? null };
     if (frame.phase === 'versions') return { view };
     if (frame.phase === 'scatter' || frame.phase === 'band') {
       return { view: { ...base, hint: a.hint, bar: barOf(a, live), beforeKey: a.before } };

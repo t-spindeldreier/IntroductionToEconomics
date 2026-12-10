@@ -3,7 +3,7 @@
 
 import { S } from '../../strings';
 import { h, points, rich } from '../../ui/dom';
-import { formatNumber } from '../../core/stats';
+import { formatNumber, withUnit } from '../../core/stats';
 import type { Activity } from '../../core/types';
 import { answerCount, type StageEnv, type StageViewFn } from '../../stage/env';
 import { ARM_COLOURS, dotPlot } from '../../stage/plots';
@@ -96,7 +96,7 @@ export const guessStage: StageViewFn = (env) => {
       h('div', { class: 'median-card' },
         h('p', { class: 'version-label' }, swatch(i), g.title,
           !a.splitBy && several && a.arms[i].anchor !== undefined ? h('span', { class: 'muted' }, ` · “${a.arms[i].anchor}”`) : null),
-        h('p', { class: 'median-value' }, g.median === null ? '–' : formatNumber(g.median)),
+        h('p', { class: 'median-value' }, g.median === null ? '–' : withUnit(formatNumber(g.median), a.unit)),
         h('p', { class: 'muted' }, `${S.median} · ${S.answers(g.n)}`)))),
     dotPlot(groups, a.axis, phase === 'truth' ? a.truth : null),
     last && a.takeaway

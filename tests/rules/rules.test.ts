@@ -207,7 +207,7 @@ describe('responses: valid types, ranges and lengths', () => {
   it('form: one text of limited length, v = 0, nothing else', async () => {
     await setRoom({ open: { key: 'design', type: 'form', opensAt: seconds(-5), durationMs: null, n: 5 } });
     const answer = (t: unknown, extra: object = {}) => ({ pid: pidOf(ann), v: 0, t, at: serverTimestamp(), ...extra });
-    const bad: [unknown, object?][] = [[''], ['x'.repeat(5001)], [['a', 'b']], [42], ['["a"]', { v: 1 }], ['["a"]', { fake: true }]];
+    const bad: [unknown, object?][] = [[''], ['x'.repeat(10001)], [['a', 'b']], [42], ['["a"]', { v: 1 }], ['["a"]', { fake: true }]];
     for (const [t, extra] of bad) {
       await assertFails(setDoc(rDoc(student(), 'design', ann), answer(t, extra)));
     }

@@ -19,7 +19,7 @@ export const formPhone: PhoneViewFn = (view, env) => {
   const error = h('p', { class: 'error', role: 'alert' });
   const send = h('button', { class: 'btn primary', type: 'submit' }, S.formSend) as HTMLButtonElement;
   const boxes = fields.map((f, i) => {
-    const box = h('textarea', { class: 'form-input', rows: 2, maxLength: Number(view.max) || 300,
+    const box = h('textarea', { class: 'form-input', rows: 3, maxLength: Number(view.max) || 300,
       placeholder: f.hint, 'aria-label': f.label }) as HTMLTextAreaElement;
     box.value = draft.texts[i] ?? '';
     box.addEventListener('input', () => { draft.texts[i] = box.value; error.textContent = ''; });
