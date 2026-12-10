@@ -253,7 +253,7 @@
 
 /* ---------- a picture filling the screen ---------- */
 .view.picture-view { align-items: center; justify-content: center; }
-.picture-view img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; border-radius: 0.8vw; box-shadow: var(--shadow); }
+.picture-view img { flex: 1 1 0; min-height: 0; height: 100%; width: auto; max-width: 100%; object-fit: contain; border-radius: 0.8vw; box-shadow: var(--shadow); }
 
 /* ---------- bar chart from session data ---------- */
 .chart-box { flex: 1; min-height: 0; display: flex; }

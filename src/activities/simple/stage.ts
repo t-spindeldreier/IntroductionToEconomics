@@ -73,8 +73,10 @@ export const pictureStage: StageViewFn = (env) => {
       a.credit ? h('p', { class: 'credit muted' }, a.credit) : null);
   }
   const src = env.session.images[env.activity.image];
+  // Full screen: small images are scaled up to the height of the slide.
   return h('div', { class: 'view picture-view' },
-    src && src.startsWith('data:image/') ? h('img', { src, alt: env.activity.label ?? '' }) : null);
+    src && src.startsWith('data:image/') ? h('img', { src, alt: env.activity.label ?? '' }) : null,
+    a.credit ? h('p', { class: 'credit muted' }, a.credit) : null);
 };
 
 /** Intro: the course on the left, the tutor on a card on the right. */
