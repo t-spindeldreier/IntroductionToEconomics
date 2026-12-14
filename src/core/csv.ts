@@ -71,7 +71,7 @@ export function responsesCsv(x: ExportInput): string {
       label = rankLabel(r.v, a.items); // the order, first place first
     } else if (a?.type === 'sort') {
       label = sortLabel(r.v, a.groups, a.cards.length); // the group of every card, in card order
-    } else if (a?.type === 'words') {
+    } else if (a?.type === 'words' || (a?.type === 'prompt' && a.answers)) {
       label = formTexts(r, 1)?.[0] ?? null;
     } else if (a?.type === 'split') {
       label = splitLabel(r.v); // the three shares, e.g. 30/20/50

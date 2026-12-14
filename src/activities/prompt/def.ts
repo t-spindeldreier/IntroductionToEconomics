@@ -16,6 +16,11 @@
 //                With reveals, text may be left out: the slide then starts with the first card
 //   phoneShows   id of a schools activity: phones also show their own result of it,
 //                and the stage says "Look at your phone"
+//   answers      phones type an answer (1 to 8): while the prompt is shown, every phone
+//                has a text box; the phase "picks" then shows this many answers, drawn at
+//                random (click one on the stage to swap it for another), before the reveals
+//   hint         grey example text in the phone's text box (with answers)
+//   maxLength    characters per typed answer (with answers; default 200, at most 500)
 //   image        file name of a figure shown with the prompt (projector only)
 //   revealImage  file name of a figure shown with the hidden text (projector only)
 //
@@ -31,7 +36,13 @@ export const promptDef: ActivityDef = {
 
   validate(a, v) {
     v.only(a, ['type', 'id', 'text', 'timer', 'autostart', 'reveal', 'label', 'mode', 'revealTitle', 'image', 'revealImage',
-      'title', 'reveals', 'phoneShows']);
+      'title', 'reveals', 'phoneShows', 'answers', 'hint', 'maxLength']);
+    v.number(a, 'answers', { min: 1, max: 8 });
+    if (a.answers !== undefined && !Number.isInteger(a.answers)) v.at('answers').err('must be a whole number');
+    v.text(a, 'hint', { max: 120 });
+    v.number(a, 'maxLength', { min: 20, max: 500 });
+    a.maxLength ??= 200;
+    if (a.answers !== undefined && !a.text) v.at('text').err('is needed when phones type answers');
     v.text(a, 'title', { max: 120 });
     v.text(a, 'phoneShows', { max: 30 });
     if (a.reveals !== undefined) {
@@ -68,12 +79,13 @@ export const promptDef: ActivityDef = {
   },
 
   itemCount: () => 0,
-  phases: (a) => [...(a.text ? ['show'] : []), ...(a.reveals ? a.reveals.map((_: unknown, i: number) => `reveal${i + 1}`) : a.reveal ? ['reveal'] : [])],
+  phases: (a) => [...(a.text ? ['show'] : []), ...(a.answers ? ['picks'] : []), ...(a.reveals ? a.reveals.map((_: unknown, i: number) => `reveal${i + 1}`) : a.reveal ? ['reveal'] : [])],
   defaultPhases(a) {
     return this.phases(a);
   },
   phaseLabel: (a, phase) => {
-    if (phase === 'show') return S.phase.show;
+    if (phase === 'show') return a.answers ? S.phase.open : S.phase.show;
+    if (phase === 'picks') return S.phase.picks;
     if (phase === 'reveal' || !a.reveals) return S.phase.reveal;
     return S.phase.revealStep(Number(phase.slice(6)), a.reveals.length);
   },
@@ -82,7 +94,9 @@ export const promptDef: ActivityDef = {
   // The view for phones carries the texts only, never the figures.
   enter({ activity: a, frame }: EnterContext): FramePatch {
     const base = { type: 'prompt', key: a.id, title: a.title ?? null, mode: a.mode ?? null,
+      ...(a.answers ? { typed: true, max: a.maxLength, hint: a.hint ?? null } : {}),
       ...(a.phoneShows ? { shows: a.phoneShows } : {}) };
+    if (frame.phase === 'picks') return { view: { ...base, phase: 'picks', text: a.text } };
     if (a.reveals && frame.phase !== 'show') {
       const n = Number(frame.phase.slice(6));
       return { view: { ...base, phase: frame.phase, text: a.text ?? null, reveals: a.reveals.slice(0, n) } };
@@ -93,6 +107,7 @@ export const promptDef: ActivityDef = {
     return {
       view: { ...base, phase: 'show', text: a.text },
       timer: a.timer ? { durationMs: a.timer * 1000, autostart: a.autostart } : undefined,
+      ...(a.answers ? { open: { key: a.id, type: 'form' as const, durationMs: null, n: 1 } } : {}),
     };
   },
 };

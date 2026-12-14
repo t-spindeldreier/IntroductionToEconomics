@@ -95,6 +95,13 @@ export function fakeAnswer(a: Activity, frame: Frame, open: OpenWindow, pid: str
     return { delayMs, v: rand() < p ? 0 : 1 };
   }
 
+  // prompt with typed answers
+  if (a.type === 'prompt' && open.type === 'form') {
+    const pool = ['Because the jobs and firms are there', 'Hard to measure what people really know', 'Rents are too high', 'Family and friends live here',
+      'TFP is only what is left over', 'To know which policy helps', 'Quality of schooling differs', 'Not sure, maybe culture?'];
+    return { delayMs, v: 0, t: JSON.stringify([pool[Math.floor(rand() * pool.length)]]) };
+  }
+
   // factory race: a worker taps about 0.45 s per part on a tidy line, 1.15 s on a messy
   // one, faster or slower by person; the answer arrives when the last car is built
   if (a.type === 'factory') {

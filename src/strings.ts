@@ -118,6 +118,13 @@ export const S = {
   sortLeft: (n: number) => `${n} ${n === 1 ? 'card' : 'cards'} left`,
   sortDone: 'Every card has a group',
   sortClassSub: (n: number) => `(${n} ${n === 1 ? 'answer' : 'answers'})`,
+  // prompt with typed answers
+  promptType: 'Your answer',
+  promptEmpty: 'Type an answer first.',
+  promptShown: 'A few answers are shown on the big screen, without names.',
+  promptYours: 'Your answer',
+  promptPicks: (k: number, n: number) => `${k} of ${n} answers, drawn at random`,
+  promptSwap: 'Click to show another answer instead',
   // factory race
   factoryYouWork: 'You work in',
   factoryMachine: '🤖 robot',
@@ -376,6 +383,7 @@ export const S = {
     rankClass: "the class's order",
     wall: 'word wall',
     sortClass: 'how the class sorted',
+    picks: 'random answers',
     factoryBuild: 'build',
     factoryResult: 'output per worker',
     factoryAccounting: 'development accounting',

@@ -253,3 +253,8 @@ ul.points li::marker { color: var(--good); }
 .factory-btn.wrong { animation: factory-shake 0.3s; border-color: #c0392b; }
 @keyframes factory-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .factory-done { margin: 0.6rem 0 0; font-size: 1.3rem; font-weight: 800; }
+
+/* prompt with typed answers */
+.typed-form { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.6rem; }
+.typed-own { margin-top: 0.6rem; padding: 0.6rem 0.8rem; border-radius: 10px; background: #f2f4f7; }
+.typed-own p { margin: 0.2rem 0; }

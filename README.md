@@ -347,6 +347,12 @@ traders gained). The stage settles the deals in the order they arrived and publi
 farmer's result in a results document that the view names (`res`); each phone reads it
 once and shows what it farms and earns now.
 
+**Prompt with typed answers.** Add `answers: 3` (1 to 8) to a prompt, and optionally `hint`
+(grey example text) and `maxLength` (default 200). While the prompt is shown, every phone
+has a text box and the stage counts the answers. The next key press (phase `picks`) shows
+that many answers drawn at random, each text only once; click one to swap it for another.
+Then the `reveals`, one per key press.
+
 **Order (rank).** `type: rank` with `text`, 3 to 6 `items`, optional `title`, `mode`, `top`
 (what comes first, for the phone's hint), `takeaway` and 1 or 2 `orders`
 (`{ label, order, values }`: `order` lists every item, `values` the numbers shown next to
