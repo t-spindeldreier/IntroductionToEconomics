@@ -232,3 +232,24 @@ ul.points li::marker { color: var(--good); }
 .sort-btn { flex: 1; min-height: 44px; padding: 0.2rem; font: inherit; font-size: 0.85rem; font-weight: 700; border: 2px solid #c9c9d1; border-radius: 10px; background: var(--card); color: var(--brand); }
 .sort-btn.on { border-color: var(--blue); background: var(--blue); color: #fff; }
 .sort-own { margin: 0; padding-left: 1.1rem; line-height: 1.45; }
+
+/* factory race */
+.factory-badge { border-radius: 14px; padding: 0.7rem 1rem; color: #fff; background: #0072b2; }
+.factory-badge.r1 { background: #d55e00; }
+.factory-where { margin: 0; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.85; }
+.factory-name { margin: 0.1rem 0 0; font-size: 1.6rem; font-weight: 800; line-height: 1.15; }
+.factory-setup { margin: 0.25rem 0 0; font-weight: 600; }
+.factory-card { user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.factory-car { margin: 0.2rem 0 0; font-size: 1.3rem; font-weight: 800; }
+.factory-progress { display: flex; gap: 0.3rem; }
+.factory-slot { flex: 1; height: 1.9rem; border-radius: 8px; background: #e3e5ea; color: #8a8f99; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.factory-slot.on { background: #1a7f4b; color: #fff; }
+.factory-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: 0.6rem; }
+.factory-btn { min-height: 64px; font: inherit; font-size: 1.15rem; font-weight: 700; border: 2px solid #c9c9d1; border-radius: 12px; background: var(--card); color: var(--brand);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.factory-btn:active { background: #e8f2fa; }
+.factory-btn.robot { grid-column: span 2; background: #fff6dc; border-color: #e0b100; }
+.factory-btn.next { border-color: var(--blue); background: #e8f2fa; box-shadow: 0 0 0 3px #0072b255; }
+.factory-btn.wrong { animation: factory-shake 0.3s; border-color: #c0392b; }
+@keyframes factory-shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.factory-done { margin: 0.6rem 0 0; font-size: 1.3rem; font-weight: 800; }

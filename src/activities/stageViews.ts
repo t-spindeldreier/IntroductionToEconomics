@@ -16,6 +16,7 @@ import { farmStage } from './farm/stage';
 import { rankStage } from './rank/stage';
 import { wordsStage } from './words/stage';
 import { sortStage } from './sort/stage';
+import { factoryStage } from './factory/stage';
 import { bulletsStage, endStage, introStage, lobbyStage, pictureStage, podiumStage, sectionStage } from './simple/stage';
 
 export const stageViews: Record<string, StageViewFn> = {
@@ -38,6 +39,7 @@ export const stageViews: Record<string, StageViewFn> = {
   rank: rankStage,
   words: wordsStage,
   sort: sortStage,
+  factory: factoryStage,
   podium: podiumStage,
   section: sectionStage,
   end: endStage,

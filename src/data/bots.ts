@@ -10,6 +10,7 @@ import { hasLoan, scoreOf, CUTOFF } from '../activities/cutoff/def';
 import { encodeSplit } from '../activities/split/def';
 import { encodeOrder } from '../activities/rank/def';
 import { encodeSort } from '../activities/sort/def';
+import { regionOf, setupOf, stepsOf } from '../activities/factory/def';
 import { codeOf, encodeDeal, skillOf } from '../activities/farm/def';
 
 export interface FakeAnswer {
@@ -92,6 +93,15 @@ export function fakeAnswer(a: Activity, frame: Frame, open: OpenWindow, pid: str
     const score = scoreOf(pid, a.id);
     const p = 0.25 + 0.004 * (score - CUTOFF) + (hasLoan(score) ? 0.45 : 0);
     return { delayMs, v: rand() < p ? 0 : 1 };
+  }
+
+  // factory race: a worker taps about 0.45 s per part on a tidy line, 1.15 s on a messy
+  // one, faster or slower by person; the answer arrives when the last car is built
+  if (a.type === 'factory') {
+    const setup = setupOf(a, frame.item ?? 0, regionOf(pid, a.id));
+    const speed = Math.exp(0.25 * ((armOf(pid, 'bot-factory', 1000) + 0.5) / 1000 - 0.5) * 3.4 + 0.08 * normal(rand));
+    const seconds = a.cars * stepsOf(setup.machine).length * (setup.tidy ? 0.45 : 1.15) * speed;
+    return { delayMs: 1500 + seconds * 1000, v: Math.max(1, Math.round(seconds * 10)) };
   }
 
   // rank: the first true order, with two neighbours swapped now and then

@@ -16,6 +16,7 @@ import { decodeSplit, encodeSplit, summariseSplit, SPLIT_N } from '../../src/act
 import { decodeOrder, encodeOrder, summariseRank } from '../../src/activities/rank/def';
 import { decodeSort, encodeSort, summariseSort } from '../../src/activities/sort/def';
 import { wordWall } from '../../src/activities/words/def';
+import { accounting, regionOf, rateOf } from '../../src/activities/factory/def';
 import { bestHarvest, codeOf, codeText, decodeDeal, encodeDeal, parseCode, settleFarms, skillOf, CODES, DEAL, DEAL_N, MAX_HA } from '../../src/activities/farm/def';
 
 describe('sha256 and identity', () => {
@@ -616,5 +617,34 @@ describe('rank, sort and words', () => {
     }
     expect(compileSession({ title: 't', activities: { r: { type: 'rank', text: 'O', items, orders: [{ label: 'x', order: ['A', 'B'] }] } }, steps: ['r'] }).ok).toBe(false);
     expect(compileSession({ title: 't', activities: { s: { type: 'sort', text: 'S', groups: ['K', 'H'], cards: [{ text: 'a', group: 'X' }, { text: 'b', group: 'H' }, { text: 'c', group: 'K' }] } }, steps: ['s'] }).ok).toBe(false);
+  });
+});
+
+describe('factory race', () => {
+  it("does the class's development accounting from the rounds", () => {
+    const c = compileSession({ title: 't', activities: { f: { type: 'factory', cars: 6, rounds: [
+      { label: 'Training', west: ['tidy'], east: ['tidy'] },
+      { label: '1990', west: ['machine', 'tidy'], east: [] },
+      { label: 'Machines', west: ['machine', 'tidy'], east: ['machine'] },
+      { label: 'Management', west: ['machine', 'tidy'], east: ['machine', 'tidy'] }] } },
+      steps: [{ activity: 'f', items: [1], phases: ['brief', 'open', 'result'] }, { activity: 'f', items: [2, 3] }, { activity: 'f', items: [4], phases: ['open', 'result', 'accounting'] }] });
+    expect(c.ok).toBe(true);
+    if (!c.ok) return;
+    const a = c.session.activities.f;
+    expect(c.session.frames.map((x) => `${x.key}:${x.phase}`)).toEqual(['f-1:brief', 'f-1:open', 'f-1:result', 'f-2:open', 'f-2:result', 'f-3:open', 'f-3:result', 'f-4:open', 'f-4:result', 'f-4:accounting']);
+    // 20 workers; West always 12 s, East: 12 s, then 40 s, 30 s, 12 s
+    const pids = Array.from({ length: 20 }, (_x, i) => `w${i}`);
+    const east = [120, 400, 300, 120];
+    const participants = new Map(pids.map((pid) => [pid, { pid, fake: false } as any]));
+    const responses = (key: string) => pids.map((pid, i) => ({ key, pid, at: i, fake: false,
+      v: regionOf(pid, 'f') === 0 ? 120 : east[Number(key.slice(2)) - 1] }));
+    expect(rateOf(120, 6)).toBe(30);
+    const acc = accounting(a, 3, { responses, participants });
+    expect(acc.skills).toBeCloseTo(1);
+    expect(acc.rounds[1].share).toBeCloseTo(0.3);
+    expect(acc.gap).toBeCloseTo(0.7);
+    expect(acc.parts.map((p) => p.label)).toEqual(['capital', 'tfp']);
+    expect(acc.parts[0].closed).toBeCloseTo(0.1 / 0.7);
+    expect(acc.parts[1].closed).toBeCloseTo(0.6 / 0.7);
   });
 });

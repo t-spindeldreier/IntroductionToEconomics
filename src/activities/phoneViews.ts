@@ -15,6 +15,7 @@ import { farmPhone } from './farm/phone';
 import { rankPhone } from './rank/phone';
 import { wordsPhone } from './words/phone';
 import { sortPhone } from './sort/phone';
+import { factoryPhone } from './factory/phone';
 import { endPhone, lobbyPhone, picturePhone, podiumPhone, sectionPhone } from './simple/phone';
 
 export const phoneViews: Record<string, PhoneViewFn> = {
@@ -34,6 +35,7 @@ export const phoneViews: Record<string, PhoneViewFn> = {
   rank: rankPhone,
   words: wordsPhone,
   sort: sortPhone,
+  factory: factoryPhone,
   podium: podiumPhone,
   section: sectionPhone,
   end: endPhone,

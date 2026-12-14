@@ -366,6 +366,20 @@ Then one answer card per key press, as in a prompt.
 `takeaway`. Phones put every card into a group. Phases `open`, `class` (for every card a
 bar with how the class sorted it) and `answers` (the right group ticked, with `why`).
 
+**Factory race (development accounting, played).** `type: factory` with 1 to 5 `rounds`
+(`{ label, text, west, east }`; `west` and `east` list what that factory has: `machine`,
+`tidy`, or `[]`) and optional `intro`, `cars` (3 to 12, default 6), `westName`, `eastName`,
+`takeaway`. Every phone works in the West or the East factory for the whole game (fixed by
+its id) and builds cars by tapping six parts in order; the clock starts with its first tap
+and the phone sends its time when all cars are built (nothing counts down). With `machine`
+(capital) a robot fits three parts in one tap; with `tidy` (organisation, TFP) the buttons
+stay in order and the next part lights up, without it they are shuffled after every tap.
+Every round is an item with its own answers. Phases: `brief` (the story, who works where),
+`open` (build; the stage shows how many in each factory are done), `result` (cars per
+worker and minute, East as a share of West) and `accounting` (all rounds so far, and which
+share of the first gap the machines and the organisation closed). Steps choose them, e.g.
+`{ activity: race, items: [1], phases: [brief, open, result] }`.
+
 **Form (design your own experiment).** `type: form` with `text`, optional `title` and
 `mode`, and 2 to 8 `fields`, each `{ label, hint }` (the hint is the grey example text in
 the empty field). Students, usually one phone per pair, fill in every field and send them

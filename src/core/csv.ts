@@ -10,6 +10,7 @@ import { splitLabel } from '../activities/split/def';
 import { rankLabel } from '../activities/rank/def';
 import { sortLabel } from '../activities/sort/def';
 import { formTexts } from '../activities/form/def';
+import { regionOf } from '../activities/factory/def';
 import { codeText, decodeDeal, skillOf } from '../activities/farm/def';
 
 type Cell = string | number | null;
@@ -63,6 +64,9 @@ export function responsesCsv(x: ExportInput): string {
     } else if (a?.type === 'cutoff') {
       arm = scoreOf(r.pid, a.id); // the test score this phone was dealt
       label = r.v === 0 ? 'enrol' : 'do not enrol';
+    } else if (a?.type === 'factory') {
+      arm = regionOf(r.pid, a.id) === 0 ? a.westName : a.eastName;
+      label = `${(r.v / 10).toFixed(1)} s for ${a.cars} cars`;
     } else if (a?.type === 'rank') {
       label = rankLabel(r.v, a.items); // the order, first place first
     } else if (a?.type === 'sort') {

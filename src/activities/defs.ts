@@ -21,6 +21,7 @@ import { farmDef } from './farm/def';
 import { rankDef } from './rank/def';
 import { wordsDef } from './words/def';
 import { sortDef } from './sort/def';
+import { factoryDef } from './factory/def';
 
 export const defs: Record<string, ActivityDef> = {
   lobby: lobbyDef,
@@ -42,6 +43,7 @@ export const defs: Record<string, ActivityDef> = {
   rank: rankDef,
   words: wordsDef,
   sort: sortDef,
+  factory: factoryDef,
   podium: podiumDef,
   section: sectionDef,
   end: endDef,
