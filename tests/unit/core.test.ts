@@ -13,6 +13,9 @@ import { examBankHtml, studySlidesHtml } from '../../src/core/handout';
 import { summariseChange, summariseGuess } from '../../src/activities/guess/def';
 import { formAnswers, formSample } from '../../src/activities/form/def';
 import { decodeSplit, encodeSplit, summariseSplit, SPLIT_N } from '../../src/activities/split/def';
+import { decodeOrder, encodeOrder, summariseRank } from '../../src/activities/rank/def';
+import { decodeSort, encodeSort, summariseSort } from '../../src/activities/sort/def';
+import { wordWall } from '../../src/activities/words/def';
 import { bestHarvest, codeOf, codeText, decodeDeal, encodeDeal, parseCode, settleFarms, skillOf, CODES, DEAL, DEAL_N, MAX_HA } from '../../src/activities/farm/def';
 
 describe('sha256 and identity', () => {
@@ -558,5 +561,60 @@ describe('land market game', () => {
     expect(s.after).toBe([...s.farmers.values()].reduce((x, g) => x + g.harvest, 0));
     // land is neither created nor lost
     expect([...s.farmers.values()].reduce((x, g) => x + g.ha, 0)).toBe(6);
+  });
+});
+
+describe('rank, sort and words', () => {
+  const resp = (v: number, i: number, t?: string) => ({ key: 'k', pid: `p${i}`, v, at: i, fake: false, ...(t ? { t } : {}) });
+
+  it('every order of up to 6 items has its own number and reads back', () => {
+    const seen = new Set<number>();
+    const perms = (xs: number[]): number[][] => (xs.length <= 1 ? [xs] : xs.flatMap((x) => perms(xs.filter((y) => y !== x)).map((p) => [x, ...p])));
+    for (const p of perms([0, 1, 2, 3, 4])) {
+      const v = encodeOrder(p);
+      expect(decodeOrder(v, 5)).toEqual(p);
+      seen.add(v);
+    }
+    expect(seen.size).toBe(120);
+    expect(Math.max(...seen)).toBe(119);
+    expect(decodeOrder(720, 6)).toBeNull();
+    expect(decodeOrder(encodeOrder([5, 4, 3, 2, 1, 0]), 6)).toEqual([5, 4, 3, 2, 1, 0]);
+  });
+
+  it("finds the class's order by average place, and who had it exactly", () => {
+    const rs = [[0, 1, 2], [0, 2, 1], [1, 0, 2]].map((o, i) => resp(encodeOrder(o), i));
+    const s = summariseRank('k', 3, { responses: () => rs }, [0, 1, 2]);
+    expect(s.n).toBe(3);
+    expect(s.classOrder).toEqual([0, 1, 2]);
+    expect(s.exact).toBe(1);
+  });
+
+  it('sorts: one digit per card', () => {
+    expect(decodeSort(encodeSort([2, 0, 1, 1], 3), 3, 4)).toEqual([2, 0, 1, 1]);
+    expect(decodeSort(3 ** 4, 3, 4)).toBeNull();
+    const s = summariseSort('k', 3, 2, { responses: () => [resp(encodeSort([0, 2], 3), 0), resp(encodeSort([0, 1], 3), 1)] });
+    expect(s.counts).toEqual([[2, 0, 0], [0, 1, 1]]);
+  });
+
+  it('word wall: groups answers that differ only in case, spaces or a full stop', () => {
+    const w = wordWall([resp(0, 0, '["Commuters"]'), resp(0, 1, '["commuters."]'), resp(0, 2, '[" Commuters "]'), resp(0, 3, '["VW"]'), resp(0, 4, 'broken')]);
+    expect(w.map((x) => x.n)).toEqual([3, 1]);
+    expect(w[0].text).toBe('Commuters'); // the most frequent way of writing it
+    expect(w[0].norm).toBe('commuters');
+  });
+
+  it('compile: rank orders must list every item; sort cards need a known group', () => {
+    const items = ['A', 'B', 'C'];
+    const ok = compileSession({ title: 't', activities: {
+      r: { type: 'rank', text: 'Order', items, orders: [{ label: 'x', order: ['C', 'A', 'B'] }, { label: 'y', order: items }] },
+      s: { type: 'sort', text: 'Sort', groups: ['K', 'H'], cards: [{ text: 'a', group: 'K' }, { text: 'b', group: 'H' }, { text: 'c', group: 'K' }] },
+      w: { type: 'words', text: 'Why?', reveals: [{ title: 'A', text: 'B' }] } }, steps: ['r', 's', 'w'] });
+    expect(ok.ok).toBe(true);
+    if (ok.ok) {
+      expect(ok.session.frames.map((f) => f.phase)).toEqual(['open', 'class', 'order1', 'order2', 'open', 'class', 'answers', 'open', 'wall', 'reveal1']);
+      expect(ok.session.activities.r.orders[0].order).toEqual([2, 0, 1]);
+    }
+    expect(compileSession({ title: 't', activities: { r: { type: 'rank', text: 'O', items, orders: [{ label: 'x', order: ['A', 'B'] }] } }, steps: ['r'] }).ok).toBe(false);
+    expect(compileSession({ title: 't', activities: { s: { type: 'sort', text: 'S', groups: ['K', 'H'], cards: [{ text: 'a', group: 'X' }, { text: 'b', group: 'H' }, { text: 'c', group: 'K' }] } }, steps: ['s'] }).ok).toBe(false);
   });
 });

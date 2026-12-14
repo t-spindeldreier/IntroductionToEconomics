@@ -8,6 +8,8 @@ import { storeAt } from '../activities/restaurant/def';
 import { PILLS, SCHOOLS } from '../activities/schools/def';
 import { hasLoan, scoreOf, CUTOFF } from '../activities/cutoff/def';
 import { encodeSplit } from '../activities/split/def';
+import { encodeOrder } from '../activities/rank/def';
+import { encodeSort } from '../activities/sort/def';
 import { codeOf, encodeDeal, skillOf } from '../activities/farm/def';
 
 export interface FakeAnswer {
@@ -90,6 +92,27 @@ export function fakeAnswer(a: Activity, frame: Frame, open: OpenWindow, pid: str
     const score = scoreOf(pid, a.id);
     const p = 0.25 + 0.004 * (score - CUTOFF) + (hasLoan(score) ? 0.45 : 0);
     return { delayMs, v: rand() < p ? 0 : 1 };
+  }
+
+  // rank: the first true order, with two neighbours swapped now and then
+  if (a.type === 'rank') {
+    const order = [...(a.orders[0]?.order ?? a.items.map((_x: string, i: number) => i))];
+    for (let k = 0; k < 2; k++) {
+      if (rand() < 0.6) { const i = Math.floor(rand() * (order.length - 1)); [order[i], order[i + 1]] = [order[i + 1], order[i]]; }
+    }
+    return { delayMs, v: encodeOrder(order) };
+  }
+
+  // words: a few typical answers
+  if (a.type === 'words') {
+    const pool = ['commuters', 'Volkswagen', 'VW headquarters', 'cars', 'high wages', 'industry', 'big factory', 'few inhabitants'];
+    return { delayMs, v: 0, t: JSON.stringify([pool[Math.floor(rand() * rand() * pool.length)]]) };
+  }
+
+  // sort: right about 65% of the time
+  if (a.type === 'sort') {
+    const k = a.groups.length;
+    return { delayMs, v: encodeSort(a.cards.map((c: { group: number }) => (rand() < 0.65 ? c.group : Math.floor(rand() * k))), k) };
   }
 
   // split: around 30/25/45, in steps of 5

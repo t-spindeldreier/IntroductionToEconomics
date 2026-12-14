@@ -13,6 +13,9 @@ import { cutoffStage } from './cutoff/stage';
 import { formStage } from './form/stage';
 import { splitStage } from './split/stage';
 import { farmStage } from './farm/stage';
+import { rankStage } from './rank/stage';
+import { wordsStage } from './words/stage';
+import { sortStage } from './sort/stage';
 import { bulletsStage, endStage, introStage, lobbyStage, pictureStage, podiumStage, sectionStage } from './simple/stage';
 
 export const stageViews: Record<string, StageViewFn> = {
@@ -32,6 +35,9 @@ export const stageViews: Record<string, StageViewFn> = {
   form: formStage,
   split: splitStage,
   farm: farmStage,
+  rank: rankStage,
+  words: wordsStage,
+  sort: sortStage,
   podium: podiumStage,
   section: sectionStage,
   end: endStage,

@@ -210,3 +210,25 @@ ul.points li::marker { color: var(--good); }
 .farm-code { margin: 0.1rem 0 0; font-size: 2.4rem; font-weight: 800; letter-spacing: 0.18em; }
 .farm-form { display: flex; flex-direction: column; gap: 0.7rem; }
 .farm-input { width: 100%; box-sizing: border-box; margin: 0; }
+
+/* rank: tap items in order */
+.rank-list { display: flex; flex-direction: column; gap: 0.5rem; }
+.rank-tile { display: flex; align-items: center; gap: 0.8rem; min-height: 56px; padding: 0.4rem 0.8rem; font: inherit; font-size: 1.1rem; text-align: left;
+  border: 2px solid #c9c9d1; border-radius: 12px; background: var(--card); color: var(--ink, #16181d); cursor: pointer; }
+.rank-tile.on { border-color: var(--blue); background: #e8f2fa; }
+.rank-place { flex: none; width: 2rem; height: 2rem; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 800; border: 2px dashed #c9c9d1; }
+.rank-tile.on .rank-place { border: none; background: var(--blue); color: #fff; }
+.rank-buttons .btn { min-height: 52px; font-size: 1.05rem; }
+.rank-own { margin: 0; padding-left: 1.6rem; font-size: 1.15rem; line-height: 1.6; }
+
+/* words */
+.words-input { font-size: 1.2rem; }
+
+/* sort: cards into groups */
+.sort-card { padding: 0.6rem 0; border-top: 1px solid #e3e5ea; display: flex; flex-direction: column; gap: 0.45rem; }
+.sort-text { margin: 0; font-weight: 600; line-height: 1.35; }
+.sort-btns { display: flex; gap: 0.35rem; }
+.sort-btn { flex: 1; min-height: 44px; padding: 0.2rem; font: inherit; font-size: 0.85rem; font-weight: 700; border: 2px solid #c9c9d1; border-radius: 10px; background: var(--card); color: var(--brand); }
+.sort-btn.on { border-color: var(--blue); background: var(--blue); color: #fff; }
+.sort-own { margin: 0; padding-left: 1.1rem; line-height: 1.45; }

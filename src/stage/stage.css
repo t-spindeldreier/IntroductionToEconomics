@@ -414,3 +414,40 @@
 .farm-chart { width: 100%; height: 100%; min-height: 0; flex: 1 1 0; }
 .farm-gain { margin: 0; font-size: 1.6vw; font-weight: 700; }
 .farm-view .schools-side .answer-card.compact .answer-text { font-size: 1.35vw; }
+
+/* ---------- rank ---------- */
+.rank-items { font-size: 2.2vw; font-weight: 700; color: var(--brand, #14304f); }
+.view.rank-view { justify-content: flex-start; gap: 1vw; }
+.rank-columns { display: flex; gap: 3vw; align-items: flex-start; }
+.rank-column { flex: 1; min-width: 0; }
+.rank-column-title { margin: 0; font-size: 1.8vw; font-weight: 800; }
+.rank-column-sub { margin: 0 0 0.4vw; font-size: 1.2vw; }
+.rank-chips { margin: 0.4vw 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 0.45vw; }
+.rank-chip { display: flex; align-items: center; gap: 1vw; padding: 0.4vw 1vw; border-radius: 0.8vw; background: #fff; border-left: 0.8vw solid var(--c); box-shadow: var(--shadow); font-size: 1.65vw; }
+.rank-chip-place { font-weight: 800; width: 2vw; }
+.rank-chip-text { flex: 1; font-weight: 700; }
+.rank-chip-value { font-size: 1.5vw; color: var(--ink-2, #555); font-variant-numeric: tabular-nums; }
+.rank-exact { margin: 0; font-size: 1.4vw; }
+.rank-view .answer-card.compact .answer-text { font-size: 1.4vw; }
+
+/* ---------- words ---------- */
+.view.words-view { justify-content: flex-start; }
+.word-wall { flex: 1 1 0; min-height: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0.8vw 1.6vw; overflow: hidden; }
+.word { font: inherit; font-weight: 800; color: var(--brand, #14304f); background: none; border: none; padding: 0.1vw 0.4vw; cursor: pointer; line-height: 1.1; }
+.word:nth-child(3n+2) { color: #0072b2; }
+.word:nth-child(3n) { color: #d55e00; }
+.word:hover { text-decoration: line-through; }
+.word-n { font-size: 0.5em; font-weight: 600; margin-left: 0.3em; color: var(--ink-2, #555); }
+
+/* ---------- sort ---------- */
+.sort-legend { display: flex; gap: 2.5vw; font-size: 1.8vw; font-weight: 700; margin: 0.5vw 0; }
+.view.sort-view { justify-content: flex-start; gap: 0.6vw; }
+.sort-rows { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: 0.5vw; }
+.sort-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2vw; align-items: center; }
+.sort-card-text { display: flex; flex-direction: column; font-size: 1.55vw; font-weight: 600; line-height: 1.25; }
+.sort-why { font-size: 1.15vw; font-weight: 500; color: var(--good, #1a7f4b); }
+.sort-bar { display: flex; height: 3.2vw; border-radius: 0.6vw; overflow: hidden; background: #e3e5ea; }
+.sort-seg { display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; font-size: 1.3vw; min-width: 0; overflow: hidden; white-space: nowrap; }
+.sort-seg.faded { opacity: 0.3; }
+.sort-seg.right { outline: 0.25vw solid #16181d; outline-offset: -0.25vw; }
+.sort-view .answer-card.compact .answer-text { font-size: 1.35vw; }

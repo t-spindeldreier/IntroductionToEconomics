@@ -12,6 +12,9 @@ import { cutoffPhone } from './cutoff/phone';
 import { formPhone } from './form/phone';
 import { splitPhone } from './split/phone';
 import { farmPhone } from './farm/phone';
+import { rankPhone } from './rank/phone';
+import { wordsPhone } from './words/phone';
+import { sortPhone } from './sort/phone';
 import { endPhone, lobbyPhone, picturePhone, podiumPhone, sectionPhone } from './simple/phone';
 
 export const phoneViews: Record<string, PhoneViewFn> = {
@@ -28,6 +31,9 @@ export const phoneViews: Record<string, PhoneViewFn> = {
   form: formPhone,
   split: splitPhone,
   farm: farmPhone,
+  rank: rankPhone,
+  words: wordsPhone,
+  sort: sortPhone,
   podium: podiumPhone,
   section: sectionPhone,
   end: endPhone,

@@ -18,6 +18,9 @@ import { cutoffDef } from './cutoff/def';
 import { formDef } from './form/def';
 import { splitDef } from './split/def';
 import { farmDef } from './farm/def';
+import { rankDef } from './rank/def';
+import { wordsDef } from './words/def';
+import { sortDef } from './sort/def';
 
 export const defs: Record<string, ActivityDef> = {
   lobby: lobbyDef,
@@ -36,6 +39,9 @@ export const defs: Record<string, ActivityDef> = {
   form: formDef,
   split: splitDef,
   farm: farmDef,
+  rank: rankDef,
+  words: wordsDef,
+  sort: sortDef,
   podium: podiumDef,
   section: sectionDef,
   end: endDef,

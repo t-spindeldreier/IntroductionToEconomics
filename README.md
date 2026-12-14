@@ -347,6 +347,25 @@ traders gained). The stage settles the deals in the order they arrived and publi
 farmer's result in a results document that the view names (`res`); each phone reads it
 once and shows what it farms and earns now.
 
+**Order (rank).** `type: rank` with `text`, 3 to 6 `items`, optional `title`, `mode`, `top`
+(what comes first, for the phone's hint), `takeaway` and 1 or 2 `orders`
+(`{ label, order, values }`: `order` lists every item, `values` the numbers shown next to
+them). Phones tap the items in order (the start order is shuffled per phone). Phases `open`,
+`class` (the class's order by average place) and one per true order (`order1`, `order2`),
+shown next to the class's; the first also says how many had exactly that order. Two orders
+that disagree (for example Abitur rate and test score) make a good discussion.
+
+**Word wall.** `type: words` with `text`, optional `title`, `mode`, `maxLength` (10 to 80,
+default 40) and up to 4 `reveals` (`{ title, text }`). Phones type a few words. Phase
+`wall` shows every answer, the same answers grouped (case, spaces and full stops do not
+count) and drawn larger the more phones typed them; click a word to hide it on the stage.
+Then one answer card per key press, as in a prompt.
+
+**Sort (cards into groups).** `type: sort` with `text`, 2 to 4 `groups`, 3 to 8 `cards`
+(`{ text, group, why }`: `group` is the right label) and optional `title`, `mode`,
+`takeaway`. Phones put every card into a group. Phases `open`, `class` (for every card a
+bar with how the class sorted it) and `answers` (the right group ticked, with `why`).
+
 **Form (design your own experiment).** `type: form` with `text`, optional `title` and
 `mode`, and 2 to 8 `fields`, each `{ label, hint }` (the hint is the grey example text in
 the empty field). Students, usually one phone per pair, fill in every field and send them
