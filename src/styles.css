@@ -190,3 +190,23 @@ ul.points li::marker { color: var(--good); }
 .form-field { display: flex; flex-direction: column; gap: 0.3em; }
 .form-label { font-weight: 700; }
 .form-input { font: inherit; font-size: 1rem; padding: 0.5em 0.6em; border: 1.5px solid #c9c9d1; border-radius: 10px; resize: vertical; width: 100%; box-sizing: border-box; }
+
+/* split: three rows with − and + that add up to 100% */
+.split-row { display: grid; grid-template-columns: 1fr 52px 4.2ch 52px; gap: 0.5rem; align-items: center; padding: 0.4rem 0; border-top: 1px solid #e3e5ea; }
+.split-text { display: flex; flex-direction: column; min-width: 0; }
+.split-label { font-weight: 700; }
+.split-btn { min-height: 52px; padding: 0; font-size: 1.6rem; font-weight: 800; }
+.split-value { text-align: center; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.split-left { font-weight: 700; color: var(--brand); text-align: center; }
+.split-left.done { color: var(--good); }
+.split-own { display: flex; gap: 0.5rem; }
+.split-own > div { flex: 1; display: flex; flex-direction: column; padding: 0.5rem; border-radius: 12px; background: var(--brand-soft); }
+.split-own strong { font-size: 1.5rem; }
+.split-own span { font-size: 0.8rem; }
+
+/* the land market game */
+.farm-card { padding: 0.9rem; border-radius: 14px; background: var(--brand); color: #fff; }
+.farm-card .answer-label { color: #b9c8db; }
+.farm-code { margin: 0.1rem 0 0; font-size: 2.4rem; font-weight: 800; letter-spacing: 0.18em; }
+.farm-form { display: flex; flex-direction: column; gap: 0.7rem; }
+.farm-input { width: 100%; box-sizing: border-box; margin: 0; }

@@ -104,6 +104,7 @@ async function main() {
       const frame = session.frames[room.frame];
       const activity = session.activities[frame.collect ?? frame.id];
       const answer = fakeAnswer(activity, frame, open, me.pid);
+      if (!answer) return;
       const delay = 150 + Math.random() * ANSWER_SPREAD_MS;
       setTimeout(() => {
         if (client.room?.open?.key === open.key) void client.submit(open.key, answer.v, answer.p1);

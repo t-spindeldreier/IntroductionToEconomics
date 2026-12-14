@@ -455,7 +455,8 @@ export class StageController {
       const tag = `${open.key}_${p.docId}`;
       if (!p.fake || this.botPlanned.has(tag) || answered?.has(p.pid)) continue;
       this.botPlanned.add(tag);
-      const answer = fakeAnswer(activity, frame, open, p.pid);
+      const answer = fakeAnswer(activity, frame, open, p.pid, Math.random, [...this.participants.keys()]);
+      if (!answer) continue;
       setTimeout(() => {
         // Only if this window is still open and the student still exists.
         if (this.room?.open?.key !== open.key || !this.participants.has(p.pid) || this.stopped) return;

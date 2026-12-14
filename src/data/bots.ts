@@ -7,6 +7,8 @@ import { armOf } from '../core/identity';
 import { storeAt } from '../activities/restaurant/def';
 import { PILLS, SCHOOLS } from '../activities/schools/def';
 import { hasLoan, scoreOf, CUTOFF } from '../activities/cutoff/def';
+import { encodeSplit } from '../activities/split/def';
+import { codeOf, encodeDeal, skillOf } from '../activities/farm/def';
 
 export interface FakeAnswer {
   delayMs: number;
@@ -20,7 +22,9 @@ function normal(rand: () => number): number {
   return Math.sqrt(-2 * Math.log(1 - rand())) * Math.cos(2 * Math.PI * rand());
 }
 
-export function fakeAnswer(a: Activity, frame: Frame, open: OpenWindow, pid: string, rand: () => number = Math.random): FakeAnswer {
+export function fakeAnswer(a: Activity, frame: Frame, open: OpenWindow, pid: string, rand: () => number = Math.random,
+  /** All students in the room (the land market game needs someone to rent to). */
+  others: string[] = []): FakeAnswer | null {
   // Timed: between 2 seconds and 90% of the time, more often early. Untimed: within 12 seconds.
   const delayMs = open.durationMs !== null
     ? Math.min(2000 + rand() * rand() * open.durationMs, open.durationMs * 0.9)
@@ -86,6 +90,23 @@ export function fakeAnswer(a: Activity, frame: Frame, open: OpenWindow, pid: str
     const score = scoreOf(pid, a.id);
     const p = 0.25 + 0.004 * (score - CUTOFF) + (hasLoan(score) ? 0.45 : 0);
     return { delayMs, v: rand() < p ? 0 : 1 };
+  }
+
+  // split: around 30/25/45, in steps of 5
+  if (a.type === 'split') {
+    const k = 5 * Math.max(0, Math.min(12, Math.round(6 + 2.5 * normal(rand))));
+    const hc = 5 * Math.max(0, Math.min((100 - k) / 5, Math.round(5 + 2.5 * normal(rand))));
+    return { delayMs, v: encodeSplit(k, hc) };
+  }
+
+  // land market: most weak farmers rent their hectare to a random strong one, for a rent in between
+  if (a.type === 'farm') {
+    const mine = skillOf(pid, a.id);
+    const strong = others.filter((o) => o !== pid && skillOf(o, a.id) >= mine + 3);
+    if (strong.length === 0 || rand() < 0.2) return null;
+    const tenant = strong[Math.floor(rand() * strong.length)];
+    const rent = Math.round((mine + skillOf(tenant, a.id)) / 2);
+    return { delayMs: delayMs * 1.5, v: encodeDeal(codeOf(tenant, a.id), Math.min(10, rent)) };
   }
 
   // a form: a short plan, the same for every simulated pair but numbered

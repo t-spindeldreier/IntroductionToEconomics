@@ -11,6 +11,8 @@ import { restaurantStage } from './restaurant/stage';
 import { schoolsStage } from './schools/stage';
 import { cutoffStage } from './cutoff/stage';
 import { formStage } from './form/stage';
+import { splitStage } from './split/stage';
+import { farmStage } from './farm/stage';
 import { bulletsStage, endStage, introStage, lobbyStage, pictureStage, podiumStage, sectionStage } from './simple/stage';
 
 export const stageViews: Record<string, StageViewFn> = {
@@ -28,6 +30,8 @@ export const stageViews: Record<string, StageViewFn> = {
   schools: schoolsStage,
   cutoff: cutoffStage,
   form: formStage,
+  split: splitStage,
+  farm: farmStage,
   podium: podiumStage,
   section: sectionStage,
   end: endStage,

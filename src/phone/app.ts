@@ -23,7 +23,9 @@ export function startPhone(root: HTMLElement, code: string): void {
     const room = client.room;
     const signature = JSON.stringify([client.status, room?.seq, room?.status, client.me, client.online,
       room?.open ? client.answers[room.open.key] : null, room?.view.key ? client.answers[room.view.key] : null,
-      client.board?.id, client.board?.n, client.me && client.board?.scores[client.me.pid]]);
+      client.board?.id, client.board?.n, client.me && client.board?.scores[client.me.pid],
+      // a results document the view names (a game's outcome): whether it has arrived
+      typeof room?.view.res === 'string' && client.extra[room.view.res] ? room.view.rv ?? 1 : null]);
     if (!force && signature === lastSignature) return;
     lastSignature = signature;
     replaceContent(root, screen());

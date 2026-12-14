@@ -16,6 +16,8 @@ import { restaurantDef } from './restaurant/def';
 import { schoolsDef } from './schools/def';
 import { cutoffDef } from './cutoff/def';
 import { formDef } from './form/def';
+import { splitDef } from './split/def';
+import { farmDef } from './farm/def';
 
 export const defs: Record<string, ActivityDef> = {
   lobby: lobbyDef,
@@ -32,6 +34,8 @@ export const defs: Record<string, ActivityDef> = {
   schools: schoolsDef,
   cutoff: cutoffDef,
   form: formDef,
+  split: splitDef,
+  farm: farmDef,
   podium: podiumDef,
   section: sectionDef,
   end: endDef,

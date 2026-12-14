@@ -6,6 +6,8 @@ import { armOf } from './identity';
 import { nickname } from './nicknames';
 import { SCHOOLS } from '../activities/schools/def';
 import { scoreOf } from '../activities/cutoff/def';
+import { splitLabel } from '../activities/split/def';
+import { codeText, decodeDeal, skillOf } from '../activities/farm/def';
 
 type Cell = string | number | null;
 
@@ -58,6 +60,12 @@ export function responsesCsv(x: ExportInput): string {
     } else if (a?.type === 'cutoff') {
       arm = scoreOf(r.pid, a.id); // the test score this phone was dealt
       label = r.v === 0 ? 'enrol' : 'do not enrol';
+    } else if (a?.type === 'split') {
+      label = splitLabel(r.v); // the three shares, e.g. 30/20/50
+    } else if (a?.type === 'farm') {
+      const d = decodeDeal(r.v);
+      arm = skillOf(r.pid, a.id); // the farming skill this phone was dealt
+      label = d ? `rent out to ${codeText(d.code)} for ${d.rent} t` : null;
     } else if (a?.type === 'form') {
       label = r.t ?? null; // the fields as a JSON list of texts
     } else if (a?.type === 'end') {

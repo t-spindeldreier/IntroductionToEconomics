@@ -12,6 +12,8 @@ import { toCsv } from '../../src/core/csv';
 import { examBankHtml, studySlidesHtml } from '../../src/core/handout';
 import { summariseChange, summariseGuess } from '../../src/activities/guess/def';
 import { formAnswers, formSample } from '../../src/activities/form/def';
+import { decodeSplit, encodeSplit, summariseSplit, SPLIT_N } from '../../src/activities/split/def';
+import { bestHarvest, codeOf, codeText, decodeDeal, encodeDeal, parseCode, settleFarms, skillOf, CODES, DEAL, DEAL_N, MAX_HA } from '../../src/activities/farm/def';
 
 describe('sha256 and identity', () => {
   it('matches known SHA-256 values', () => {
@@ -471,5 +473,90 @@ describe('the form', () => {
     expect(r.session.frames.map((f) => f.phase)).toEqual(['open', 'browse']);
     const bad = compileSession({ title: 't', activities: { d: { type: 'form', text: 'Plan', fields: [{ label: 'A' }] } }, steps: ['d'] });
     expect(bad.ok).toBe(false);
+  });
+});
+
+describe('split', () => {
+  it('encodes three shares that add up to 100 in one choice answer', () => {
+    expect(decodeSplit(encodeSplit(30, 20))).toEqual([30, 20, 50]);
+    expect(decodeSplit(encodeSplit(0, 100))).toEqual([0, 100, 0]);
+    expect(decodeSplit(encodeSplit(100, 0))).toEqual([100, 0, 0]);
+    expect(encodeSplit(100, 100)).toBeLessThan(SPLIT_N);
+    expect(decodeSplit(encodeSplit(60, 50))).toBeNull(); // more than 100
+    expect(decodeSplit(-1)).toBeNull();
+    expect(decodeSplit(SPLIT_N)).toBeNull();
+  });
+  it('summarises medians per part', () => {
+    const rs = [[20, 30], [40, 10], [30, 30]].map(([a, b], i) => ({ key: 's', pid: `p${i}`, v: encodeSplit(a, b), at: i, fake: false }));
+    const s = summariseSplit('s', { responses: () => [...rs, { key: 's', pid: 'x', v: encodeSplit(90, 90), at: 9, fake: false }] });
+    expect(s.n).toBe(3);
+    expect(s.medians).toEqual([30, 30, 50]);
+  });
+  it('compiles, and checks compare', () => {
+    const parts = [{ label: 'Capital' }, { label: 'Skills' }, { label: 'TFP', research: '20-70%' }];
+    const ok = compileSession({ title: 't', activities: { a: { type: 'split', text: 'Split', parts }, b: { type: 'split', text: 'Again', parts, compare: 'a' } }, steps: ['a', 'b'] });
+    expect(ok.ok).toBe(true);
+    if (ok.ok) expect(ok.session.frames.map((f) => f.phase)).toEqual(['open', 'results', 'open', 'results']);
+    expect(compileSession({ title: 't', activities: { a: { type: 'split', text: 'S', parts: parts.slice(0, 2) } }, steps: ['a'] }).ok).toBe(false);
+    expect(compileSession({ title: 't', activities: { a: { type: 'split', text: 'S', parts, compare: 'nope' } }, steps: ['a'] }).ok).toBe(false);
+  });
+});
+
+describe('land market game', () => {
+  const people = (n: number) => new Map(Array.from({ length: n }, (_x, i) => [`pid${i}`, { pid: `pid${i}`, adj: 0, eco: 0, joinedAt: i, fake: false }]));
+
+  it('farm codes are four letters and read back, whatever the case', () => {
+    for (const c of [0, 1, 12345, CODES - 1]) {
+      expect(codeText(c)).toMatch(/^[A-Z]{4}$/);
+      expect(parseCode(codeText(c).toLowerCase())).toBe(c);
+    }
+    expect(parseCode('AB1C')).toBeNull();
+    expect(parseCode('ABC')).toBeNull();
+    expect(decodeDeal(encodeDeal(CODES - 1, 10))).toEqual({ code: CODES - 1, rent: 10 });
+    expect(encodeDeal(CODES - 1, 10)).toBeLessThan(DEAL_N);
+  });
+
+  it('skills run from 2 to 10', () => {
+    const skills = [...people(300).keys()].map((p) => skillOf(p, 'farm'));
+    expect(Math.min(...skills)).toBe(2);
+    expect(Math.max(...skills)).toBe(10);
+  });
+
+  it('the best harvest gives the land to the best farmers, 3 hectares each', () => {
+    expect(bestHarvest([2, 4, 10])).toBe(30);
+    expect(bestHarvest([2, 3, 4, 8, 9])).toBe(9 * 3 + 8 * 2);
+    expect(bestHarvest([])).toBe(0);
+  });
+
+  it('settles deals in order: unknown codes, own codes and full farms do not count', () => {
+    const ps = people(6);
+    const pids = [...ps.keys()];
+    const [t, l1, l2, l3, l4, l5] = pids;
+    const code = (p: string) => codeOf(p, 'f');
+    const deal = (p: string, to: string, rent: number, at: number) => ({ key: 'f', pid: p, v: encodeDeal(code(to), rent), at, fake: false });
+    const unused = [...Array(CODES).keys()].find((c) => !pids.some((p) => code(p) === c))!;
+    const rs = [
+      deal(l1, t, 5, 1), deal(l2, t, 4, 2),
+      deal(l3, t, 6, 3), // the tenant farms 3 hectares already
+      { key: 'f', pid: l4, v: encodeDeal(unused, 3), at: 4, fake: false },
+      deal(l5, l5, 2, 5),
+    ];
+    const s = settleFarms('f', { responses: () => rs, participants: ps });
+    const f = (p: string) => s.farmers.get(p)!;
+    expect(f(t).ha).toBe(MAX_HA);
+    expect(f(t).rent).toBe(-9);
+    expect(f(t).income).toBe(skillOf(t, 'f') * 3 - 9);
+    expect(f(l1).ha).toBe(0);
+    expect(f(l1).income).toBe(5);
+    expect(f(l3).deal).toBe(DEAL.full);
+    expect(f(l3).ha).toBe(1);
+    expect(f(l4).deal).toBe(DEAL.unknown);
+    expect(f(l5).deal).toBe(DEAL.self);
+    expect(s.deals).toBe(2);
+    expect(s.traders).toBe(3);
+    expect(s.before).toBe(pids.reduce((x, p) => x + skillOf(p, 'f'), 0));
+    expect(s.after).toBe([...s.farmers.values()].reduce((x, g) => x + g.harvest, 0));
+    // land is neither created nor lost
+    expect([...s.farmers.values()].reduce((x, g) => x + g.ha, 0)).toBe(6);
   });
 });

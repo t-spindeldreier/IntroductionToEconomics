@@ -326,6 +326,27 @@ hand:** drag in the plot, or press ↑ and ↓, to narrow or widen the window ar
 cutoff. Only students inside the window are compared; the shares and the jump above the
 plot follow. Phones do not see the window, and → still goes to the next slide.
 
+**Split (divide 100%).** `type: split` with `text`, optional `title`, `mode`, `takeaway`
+and exactly three `parts` (`{ label, hint, research }`). Phones (one per pair) share 100%
+between the parts in steps of 5%. Phases `open` and `results`: the result shows one strip
+per part with a dot per answer, the class median and, if given, what research finds
+(`research`). With `compare: <earlier split>` the medians of the earlier round appear as
+dashed rings. To show data between answering and the result, split the phases in the
+steps: `{ activity: gap, phases: [open] }`, then a table, then `{ activity: gap, phases: [results] }`.
+
+**Land market game (misallocation, low TFP).** `type: farm` with `intro`, `market` and
+optional `family` and `takeaway`, after the farms in Malawi in Chen, Restuccia and
+Santaeulàlia-Llopis (2023). Every phone is a farmer with 1 hectare, a four-letter farm
+code and a skill (2 to 10 tonnes per hectare), both fixed by the phone's id. Phases:
+`brief` (the story), `family` (round 1: no market, every farm 1 hectare; the stage shows
+farm size by skill and the total harvest against the best possible one), `open` (round 2:
+students walk around and rent out their hectare to a better farmer; only the farmer who
+rents OUT enters the deal, with the tenant's code and the rent in tonnes; a farmer farms at
+most 3 hectares) and `after` (farm size by skill before and after, the harvest, how many
+traders gained). The stage settles the deals in the order they arrived and publishes every
+farmer's result in a results document that the view names (`res`); each phone reads it
+once and shows what it farms and earns now.
+
 **Form (design your own experiment).** `type: form` with `text`, optional `title` and
 `mode`, and 2 to 8 `fields`, each `{ label, hint }` (the hint is the grey example text in
 the empty field). Students, usually one phone per pair, fill in every field and send them

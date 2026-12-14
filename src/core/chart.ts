@@ -37,7 +37,8 @@ export function barChartSvg(c: BarChart, shown = c.values.length): string {
   const y = (v: number) => top + ((yMax - v) / (yMax - yMin)) * ph;
   const slot = pw / c.values.length, bw = Math.min(slot * 0.72, 110);
   const cx = (i: number) => left + slot * (i + 0.5);
-  const few = c.values.length <= 12;
+  // Every label if they fit (few bars, or short labels such as codes); otherwise every other one.
+  const few = c.values.length <= 12 || Math.max(...c.labels.map((l) => l.length)) * 17 < slot;
   const out: string[] = [`<svg viewBox="0 0 ${W} ${H}" class="barchart" role="img" aria-label="bar chart">`];
   for (let t = yMin; t <= yMax + step / 2; t += step) {
     out.push(`<line x1="${left}" x2="${W - right}" y1="${y(t)}" y2="${y(t)}" stroke="${GRID}" stroke-width="2"/>`,

@@ -71,6 +71,8 @@ export class PhoneClient {
   me: Identity | null = null;
   answers: Record<string, Answer> = {};
   board: Board | null = null;
+  /** Results documents that the current view names in "res" (for example a game's outcome per student). */
+  extra: Record<string, Record<string, any>> = {};
   online = true;
   readonly clock = new ServerClock();
 
@@ -78,6 +80,7 @@ export class PhoneClient {
   private unsubscribe: Unsubscribe | null = null;
   private lastSeq: number | null = null;
   private boardTag = '';
+  private extraTag = '';
   private joining = false;
   private recovered = false;
   private pollTimer: ReturnType<typeof setTimeout> | null = null;
@@ -223,6 +226,7 @@ export class PhoneClient {
       }
     }
     await this.loadBoard();
+    await this.loadExtra();
   }
 
   // ---------- identity and joining ----------
@@ -335,6 +339,28 @@ export class PhoneClient {
         this.save();
         this.emit();
       }
+    }
+  }
+
+  // ---------- results named by the view ----------
+
+  /** One read whenever the view names a results document, or a new version of it ("rv"). */
+  private async loadExtra(): Promise<void> {
+    const view = this.room?.view;
+    const id = view?.res;
+    if (typeof id !== 'string') return;
+    const tag = `${id}:${String(view!.rv ?? '')}`;
+    if (tag === this.extraTag) return;
+    this.extraTag = tag;
+    try {
+      this.meter.reads++;
+      const snap = await getDoc(doc(this.db, 'rooms', this.code, 'results', id));
+      if (snap.exists() && this.extraTag === tag) {
+        this.extra[id] = snap.data();
+        this.emit();
+      }
+    } catch {
+      this.extraTag = ''; // try again with the next room update
     }
   }
 
