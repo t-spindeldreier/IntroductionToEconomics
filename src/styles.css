@@ -258,3 +258,9 @@ ul.points li::marker { color: var(--good); }
 .typed-form { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.6rem; }
 .typed-own { margin-top: 0.6rem; padding: 0.6rem 0.8rem; border-radius: 10px; background: #f2f4f7; }
 .typed-own p { margin: 0.2rem 0; }
+.ai-feedback { margin-top: 0.6rem; padding: 0.6rem 0.8rem; border-radius: 10px; background: #e8f2fa; border-left: 4px solid var(--blue); }
+.ai-feedback p { margin: 0.25rem 0; }
+.ai-score { font-size: 1.1rem; }
+.ai-score strong { font-size: 1.8rem; }
+.ai-meter { height: 8px; border-radius: 99px; background: #c9d9e8; overflow: hidden; }
+.ai-meter > div { height: 100%; background: var(--blue); }

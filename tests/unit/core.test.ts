@@ -17,6 +17,8 @@ import { decodeOrder, encodeOrder, summariseRank } from '../../src/activities/ra
 import { decodeSort, encodeSort, summariseSort } from '../../src/activities/sort/def';
 import { wordWall } from '../../src/activities/words/def';
 import { accounting, regionOf, rateOf } from '../../src/activities/factory/def';
+import { parseMark } from '../../src/stage/ai';
+import { promptDef } from '../../src/activities/prompt/def';
 import { bestHarvest, codeOf, codeText, decodeDeal, encodeDeal, parseCode, settleFarms, skillOf, CODES, DEAL, DEAL_N, MAX_HA } from '../../src/activities/farm/def';
 
 describe('sha256 and identity', () => {
@@ -646,5 +648,35 @@ describe('factory race', () => {
     expect(acc.parts.map((p) => p.label)).toEqual(['capital', 'tfp']);
     expect(acc.parts[0].closed).toBeCloseTo(0.1 / 0.7);
     expect(acc.parts[1].closed).toBeCloseTo(0.6 / 0.7);
+  });
+});
+
+describe('AI marking and the new slide types', () => {
+  it('reads the AI reply, also with text around the JSON, and rejects broken ones', () => {
+    expect(parseMark('{"score": 7, "feedback": "Good start."}')).toEqual([7, 'Good start.']);
+    expect(parseMark('Here you go: {"score": 9.6, "feedback": " Great "} done')).toEqual([10, 'Great']);
+    expect(parseMark('{"score": 12, "feedback": "x"}')).toBeNull();
+    expect(parseMark('{"score": 5}')).toBeNull();
+    expect(parseMark('no json')).toBeNull();
+  });
+
+  it('compiles prompts with a rubric (phases picks and best), equations, maps and line charts', () => {
+    const c = compileSession({ title: 't', activities: {
+      q: { type: 'prompt', text: 'Why?', answers: 3, rubric: 'Good answers say ...', reveals: [{ title: 'A', text: 'B' }] },
+      e: { type: 'equation', title: 'Eq', lines: [{ formula: 'y = A k^{α}' }, { formula: 'A = y / k^{α}', text: 'residual' }] },
+      m: { type: 'map', title: 'Map', values: { BY: 1, TH: 0 }, places: [{ name: 'X', lon: 11, lat: 50 }, { name: 'Y', lon: 12, lat: 51 }], arrows: [{ from: 'X', to: 'Y', label: 'moved' }] },
+      l: { type: 'lines', title: 'L', labels: ['1991', '2024'], series: [{ label: 'a', values: [1, 2] }, { label: 'b', values: [null, 3] }] },
+      r: { type: 'aiboard' } }, steps: ['q', 'e', 'm', 'l', 'r'] });
+    expect(c.ok).toBe(true);
+    if (!c.ok) return;
+    expect(c.session.frames.map((f) => `${f.id}:${f.phase}`)).toEqual(['q:show', 'q:picks', 'q:best', 'q:reveal1', 'e:line1', 'e:line2', 'm:show', 'm:arrow1', 'l:line1', 'l:line2', 'r:show']);
+    // The rubric never goes to the phones: no phase's view contains it.
+    for (const f of c.session.frames.filter((x) => x.id === 'q')) {
+      const patch = promptDef.enter({ session: c.session, activity: c.session.activities.q, frame: f, live: { responses: () => [], participants: new Map(), timing: () => null } });
+      expect(JSON.stringify(patch)).not.toContain('Good answers say');
+      expect(patch.view.res).toBe('ai-q');
+    }
+    expect(compileSession({ title: 't', activities: { q: { type: 'prompt', text: 'Why?', rubric: 'x' } }, steps: ['q'] }).ok).toBe(false);
+    expect(compileSession({ title: 't', activities: { m: { type: 'map', title: 'M', values: { XX: 1 } } }, steps: ['m'] }).ok).toBe(false);
   });
 });

@@ -501,3 +501,39 @@
 .pick:nth-child(4) { border-left-color: #cc79a7; }
 .pick:hover { outline: 0.2vw dashed #9aa1ad; }
 .picks:has(.pick:nth-child(4)) .pick { font-size: 1.8vw; padding: 0.8vw 1.6vw; }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4vw 1.2vw; }
+.pick-text { flex: 1 1 60%; }
+.pick-score { flex: none; font-size: 1.8vw; font-weight: 800; color: #fff; background: #0072b2; border-radius: 99px; padding: 0.2vw 1vw; }
+.pick-who { flex-basis: 100%; font-size: 1.35vw; font-weight: 500; color: var(--ink-2, #555); }
+.pick.best { cursor: default; }
+.ai-runners { text-align: center; font-size: 1.8vw; font-weight: 700; margin: 1vw 0 0; }
+.panel .ai-url, .panel .ai-model { font: inherit; font-size: 0.85rem; padding: 0.25rem 0.4rem; max-width: 100%; }
+.panel .ai-url { width: 100%; margin-top: 0.3rem; }
+
+/* ---------- equation ---------- */
+.view.equation-view { justify-content: flex-start; gap: 1.5vw; }
+.equation-lines { display: flex; flex-direction: column; gap: 1.4vw; }
+.equation-line { display: flex; flex-direction: column; gap: 0.4vw; padding: 1vw 1.6vw; border-radius: 1vw; background: #fff; box-shadow: var(--shadow); }
+.equation-line.newest { outline: 0.25vw solid #0072b2; }
+.equation-formula { margin: 0; font-family: 'Cambria Math', 'Cambria', 'Times New Roman', serif; font-size: 2.6vw; }
+.equation-formula sup, .equation-formula sub { font-size: 0.6em; }
+.equation-text { margin: 0; font-size: 1.6vw; line-height: 1.35; }
+.equation-note { font-size: 1.3vw; margin-top: auto; }
+
+/* ---------- map ---------- */
+.view.map-view { display: flex; flex-direction: column; justify-content: flex-start; gap: 0.6vw; }
+.map-row { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3vw; align-items: stretch; }
+.map-box { height: 100%; min-height: 0; aspect-ratio: 1020 / 1376; }
+.map-svg { width: 100%; height: 100%; display: block; }
+.map-side { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.2vw; }
+.map-arrows { margin: 0; padding-left: 2vw; font-size: 1.8vw; font-weight: 600; line-height: 1.4; display: flex; flex-direction: column; gap: 0.6vw; }
+.map-arrows li::marker { color: #d55e00; font-weight: 800; }
+.map-source { font-size: 1.1vw; margin: 0; }
+.map-side .answer-card.compact .answer-text { font-size: 1.5vw; }
+
+/* ---------- lines ---------- */
+.view.lines-view { justify-content: flex-start; gap: 0.6vw; }
+.lines-box { flex: 1 1 0; min-height: 0; }
+.lines-svg { width: 100%; height: 100%; display: block; }
+.lines-source { font-size: 1.1vw; margin: 0; }
+.lines-view .answer-card.compact .answer-text { font-size: 1.45vw; }

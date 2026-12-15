@@ -13,8 +13,16 @@ function typedPart(view: Parameters<PhoneViewFn>[0], env: Parameters<PhoneViewFn
   const answer = env.client.answers[key];
   if (answer) {
     const t = formTexts(answer, 1)?.[0];
+    // AI feedback, if the stage marks this prompt: [score 0-10, text]
+    const mark = view.res ? env.client.extra[String(view.res)]?.f?.[env.me.pid] as [number, string] | undefined : undefined;
     return h('div', { class: 'typed-own' }, view.phase === 'show' ? answerStatus(answer) : null,
-      t ? h('p', { class: 'answer-label' }, S.promptYours) : null, t ? h('p', null, t) : null);
+      t ? h('p', { class: 'answer-label' }, S.promptYours) : null, t ? h('p', null, t) : null,
+      view.res ? (mark
+        ? h('div', { class: 'ai-feedback' },
+          h('p', { class: 'ai-score' }, h('strong', null, String(mark[0])), ' / 10'),
+          h('div', { class: 'ai-meter' }, h('div', { style: `width:${mark[0] * 10}%` })),
+          h('p', null, mark[1]))
+        : h('p', { class: 'muted small' }, S.aiComing)) : null);
   }
   if (view.phase !== 'show' || env.room.open?.key !== key) return null;
   const draft = (env.draft[key] ??= { text: '' }) as { text: string };

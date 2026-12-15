@@ -19,3 +19,6 @@ exports/
 .env
 .env.*
 .claude/
+
+# AI helper key (normally in the home folder, never in the repository)
+.econ-ai-key

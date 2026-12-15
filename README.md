@@ -353,6 +353,41 @@ has a text box and the stage counts the answers. The next key press (phase `pick
 that many answers drawn at random, each text only once; click one to swap it for another.
 Then the `reveals`, one per key press.
 
+**AI feedback on typed answers.** Add `rubric:` (your guidelines for a good answer) to a
+prompt with `answers`. The stage page then sends each answer with the question and the
+rubric to a language model on KI:connect.nrw, which returns a score from 0 to 10 and one
+or two sentences of feedback; the phone shows them within seconds. The prompt gets the
+extra phase `best` (the AI's top three answers, with nickname, score and feedback) after
+`picks`, and the random picks show their scores. `type: aiboard` is a slide with the
+AI ranking: a podium of the phones with the most AI points; every phone sees its own
+points and place. The rubric stays on the stage: it is never sent to phones.
+Simulated students get simulated marks, so rehearsals never call the AI.
+
+*Before class:* double-click `start-ai-helper.cmd`, and leave its window open. KI:connect
+does not accept calls from web pages, so this small helper on your computer
+(`scripts/ai-helper.mjs`) forwards the stage's requests and adds your API key. The key is
+read from the file `.econ-ai-key` in your home folder (one line); it is never in the app,
+the repository or the database. The first time, the browser may ask whether the stage may
+access devices on your local network: allow it. Press H on the stage: "AI marking" shows
+whether the helper is connected, how many answers are marked, and the model (default
+Mistral Small 4, fast). KI:connect limits how many requests run at the same time per
+key; the stage marks two at a time and pauses when it is told to slow down, so feedback
+may come later, but it comes. Do not run other heavy jobs on the same key during class.
+
+**Equation.** `type: equation` with `title`, 1 to 6 `lines` (`{ formula, text }`) and an
+optional `note`: one more line per key press, the newest framed. In all slide texts,
+`k^{α}` is written as a superscript and `A_{E}` as a subscript.
+
+**Map.** `type: map` with `title`, optional `values` (Land codes such as `BY: 60.3`: the
+Länder are coloured, darker = higher, with labels), `prefix`, `suffix`, `places`
+(`{ name, lon, lat, left }`), `arrows` (`{ from, to, label }`, one per key press),
+`takeaway` and `source`. Outlines: geoBoundaries, © GeoBasis-DE / BKG (dl-de/by-2-0);
+`scripts/geo-to-ts.py` makes them.
+
+**Line chart.** `type: lines` with `title`, `labels` (x axis), 1 to 4 `series`
+(`{ label, values }`, `null` for a gap), optional `suffix`, `yMin`, `yMax`, `guide`
+(`{ value, label }`: a dashed line), `takeaway` and `source`: one more line per key press.
+
 **Order (rank).** `type: rank` with `text`, 3 to 6 `items`, optional `title`, `mode`, `top`
 (what comes first, for the phone's hint), `takeaway` and 1 or 2 `orders`
 (`{ label, order, values }`: `order` lists every item, `values` the numbers shown next to

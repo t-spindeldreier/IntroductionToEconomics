@@ -38,7 +38,20 @@ export function svg(tag: string, attrs: Record<string, string | number> = {}, ..
 
 /** Session texts may mark words as bold with **two asterisks**. */
 export function rich(text: string): Node[] {
-  return text.split('**').map((part, i) => (i % 2 ? h('strong', null, part) : document.createTextNode(part)));
+  return text.split('**').map((part, i) => (i % 2 ? h('strong', null, ...scripts(part)) : h('span', null, ...scripts(part))));
+}
+
+/** "k^{α}" and "A_{East}": superscripts and subscripts, for equations in session texts. */
+function scripts(text: string): Node[] {
+  const out: Node[] = [];
+  const re = /([\^_])\{([^{}]*)\}/g;
+  let last = 0;
+  for (let m; (m = re.exec(text)); last = re.lastIndex) {
+    if (m.index > last) out.push(document.createTextNode(text.slice(last, m.index)));
+    out.push(h(m[1] === '^' ? 'sup' : 'sub', null, m[2]));
+  }
+  if (last < text.length) out.push(document.createTextNode(text.slice(last)));
+  return out;
 }
 
 /**

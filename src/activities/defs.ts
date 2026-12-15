@@ -22,6 +22,10 @@ import { rankDef } from './rank/def';
 import { wordsDef } from './words/def';
 import { sortDef } from './sort/def';
 import { factoryDef } from './factory/def';
+import { aiboardDef } from './aiboard/def';
+import { equationDef } from './equation/def';
+import { mapDef } from './map/def';
+import { linesDef } from './lines/def';
 
 export const defs: Record<string, ActivityDef> = {
   lobby: lobbyDef,
@@ -44,6 +48,10 @@ export const defs: Record<string, ActivityDef> = {
   words: wordsDef,
   sort: sortDef,
   factory: factoryDef,
+  aiboard: aiboardDef,
+  equation: equationDef,
+  map: mapDef,
+  lines: linesDef,
   podium: podiumDef,
   section: sectionDef,
   end: endDef,

@@ -2,7 +2,10 @@ import { S } from '../../strings';
 import { h, points, rich } from '../../ui/dom';
 import { modePill } from '../../ui/pill';
 import { answerCount, stageCountdown, type StageViewFn } from '../../stage/env';
-import { formSample } from '../form/def';
+import { formTexts } from '../form/def';
+import { armOf } from '../../core/identity';
+import { nickname } from '../../core/nicknames';
+import { marker } from '../../stage/ai';
 import { normWord } from '../words/def';
 
 /** Which answers each prompt shows, after the tutor's clicks: kept while the stage page is open. */
@@ -19,28 +22,53 @@ export const promptStage: StageViewFn = (env) => {
   const phase = env.frame.phase;
 
   // Typed answers: a few drawn at random. Click one to swap it for the next one.
-  if (phase === 'picks') {
-    // Drawn at random, the same text only once (case, spaces and full stops do not count).
+  if (phase === 'picks' || phase === 'best') {
+    // Every answer once (case, spaces and full stops do not count), in a random order
+    // that stays the same while the room lasts.
     const seen = new Set<string>();
-    const all = formSample(env.ctl.responses(a.id), 1, null, `${a.id}:${env.room.code}`).map((x) => x[0])
-      .filter((t) => { const k = normWord(t); if (seen.has(k)) return false; seen.add(k); return true; });
+    const all = env.ctl.responses(a.id)
+      .map((r) => ({ pid: r.pid, text: formTexts(r, 1)?.[0]?.trim() ?? '', k: armOf(r.pid, `${a.id}:${env.room.code}`, 1 << 30) }))
+      .filter((x) => x.text !== '')
+      .sort((x, y) => x.k - y.k || (x.pid < y.pid ? -1 : 1))
+      .filter((x) => { const k = normWord(x.text); if (seen.has(k)) return false; seen.add(k); return true; });
+    const marks = marker?.marksOf(a.id);
+    const badge = (pid: string) => {
+      const m = a.rubric ? marks?.get(pid) : undefined;
+      return m ? h('span', { class: 'pick-score' }, `${m[0]}/10`) : null;
+    };
+    const card = (x: { pid: string; text: string }, extra: HTMLElement | null = null) =>
+      [h('span', { class: 'pick-text' }, x.text), badge(x.pid), extra];
+
+    if (phase === 'best') {
+      const best = all.filter((x) => marks?.has(x.pid)).sort((x, y) => marks!.get(y.pid)![0] - marks!.get(x.pid)![0]).slice(0, 3);
+      return h('div', { class: 'view' },
+        heading(a.title),
+        h('p', { class: 'prompt-before' }, rich(a.text)),
+        h('p', { class: 'kicker' }, S.aiBestTitle(marks?.size ?? 0)),
+        best.length === 0 ? h('p', { class: 'muted' }, S.aiNone) : null,
+        h('div', { class: 'picks' }, best.map((x) => {
+          const p = env.ctl.participants.get(x.pid);
+          return h('div', { class: 'pick best' }, ...card(x,
+            h('span', { class: 'pick-who' }, p ? nickname(p.adj, p.eco) : '', ' · ', h('em', null, marks!.get(x.pid)![1]))));
+        })));
+    }
+
     const k = `${env.room.code}:${a.id}`;
     const state = picked.get(k) ?? { shown: [], next: 0 };
     while (state.shown.length < a.answers && state.next < all.length) state.shown.push(state.next++);
     picked.set(k, state);
-    const count = h('p', { class: 'kicker' }, S.promptPicks(state.shown.length, all.length));
     return h('div', { class: 'view' },
       heading(a.title),
       h('p', { class: 'prompt-before' }, rich(a.text)),
-      count,
+      h('p', { class: 'kicker' }, S.promptPicks(state.shown.length, all.length)),
       state.shown.length === 0 ? h('p', { class: 'muted' }, S.formNone) : null,
       h('div', { class: 'picks' }, state.shown.map((_x, i) => {
-        const card = h('button', { class: 'pick', type: 'button', title: S.promptSwap, onclick: () => {
+        const el = h('button', { class: 'pick', type: 'button', title: S.promptSwap, onclick: () => {
           if (state.next >= all.length) return; // no other answer left
           state.shown[i] = state.next++;
-          card.textContent = all[state.shown[i]];
-        } }, all[state.shown[i]]);
-        return card;
+          el.replaceChildren(...card(all[state.shown[i]]).filter((c): c is HTMLElement => c !== null));
+        } }, ...card(all[state.shown[i]]));
+        return el;
       })));
   }
 

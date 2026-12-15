@@ -21,6 +21,10 @@
 //                random (click one on the stage to swap it for another), before the reveals
 //   hint         grey example text in the phone's text box (with answers)
 //   maxLength    characters per typed answer (with answers; default 200, at most 500)
+//   rubric       with answers: the tutor's guidelines for a good answer. The stage page
+//                lets an AI (KI:connect, through the AI helper on the tutor's computer) mark
+//                each answer 0-10 with a short feedback that the phone shows; it adds the
+//                phase "best" (the AI's top answers) after "picks". Never sent to phones.
 //   image        file name of a figure shown with the prompt (projector only)
 //   revealImage  file name of a figure shown with the hidden text (projector only)
 //
@@ -36,7 +40,9 @@ export const promptDef: ActivityDef = {
 
   validate(a, v) {
     v.only(a, ['type', 'id', 'text', 'timer', 'autostart', 'reveal', 'label', 'mode', 'revealTitle', 'image', 'revealImage',
-      'title', 'reveals', 'phoneShows', 'answers', 'hint', 'maxLength']);
+      'title', 'reveals', 'phoneShows', 'answers', 'hint', 'maxLength', 'rubric']);
+    v.text(a, 'rubric', { max: 1500 });
+    if (a.rubric && !a.answers) v.at('rubric').err('needs "answers" (the AI marks typed answers)');
     v.number(a, 'answers', { min: 1, max: 8 });
     if (a.answers !== undefined && !Number.isInteger(a.answers)) v.at('answers').err('must be a whole number');
     v.text(a, 'hint', { max: 120 });
@@ -79,13 +85,14 @@ export const promptDef: ActivityDef = {
   },
 
   itemCount: () => 0,
-  phases: (a) => [...(a.text ? ['show'] : []), ...(a.answers ? ['picks'] : []), ...(a.reveals ? a.reveals.map((_: unknown, i: number) => `reveal${i + 1}`) : a.reveal ? ['reveal'] : [])],
+  phases: (a) => [...(a.text ? ['show'] : []), ...(a.answers ? ['picks'] : []), ...(a.rubric ? ['best'] : []), ...(a.reveals ? a.reveals.map((_: unknown, i: number) => `reveal${i + 1}`) : a.reveal ? ['reveal'] : [])],
   defaultPhases(a) {
     return this.phases(a);
   },
   phaseLabel: (a, phase) => {
     if (phase === 'show') return a.answers ? S.phase.open : S.phase.show;
     if (phase === 'picks') return S.phase.picks;
+    if (phase === 'best') return S.phase.aiBest;
     if (phase === 'reveal' || !a.reveals) return S.phase.reveal;
     return S.phase.revealStep(Number(phase.slice(6)), a.reveals.length);
   },
@@ -95,8 +102,9 @@ export const promptDef: ActivityDef = {
   enter({ activity: a, frame }: EnterContext): FramePatch {
     const base = { type: 'prompt', key: a.id, title: a.title ?? null, mode: a.mode ?? null,
       ...(a.answers ? { typed: true, max: a.maxLength, hint: a.hint ?? null } : {}),
+      ...(a.rubric ? { res: `ai-${a.id}` } : {}),
       ...(a.phoneShows ? { shows: a.phoneShows } : {}) };
-    if (frame.phase === 'picks') return { view: { ...base, phase: 'picks', text: a.text } };
+    if (frame.phase === 'picks' || frame.phase === 'best') return { view: { ...base, phase: frame.phase, text: a.text } };
     if (a.reveals && frame.phase !== 'show') {
       const n = Number(frame.phase.slice(6));
       return { view: { ...base, phase: frame.phase, text: a.text ?? null, reveals: a.reveals.slice(0, n) } };

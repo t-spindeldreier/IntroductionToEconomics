@@ -137,6 +137,8 @@ export class StageController {
   private botPlanned = new Set<string>();
   private botTimer: ReturnType<typeof setTimeout> | null = null;
   private stopped = false;
+  /** Results documents published while a frame is showing (AI feedback): id -> version for view.rv. */
+  private extraV = new Map<string, number>();
 
   constructor(
     private db: Firestore,
@@ -274,7 +276,7 @@ export class StageController {
       if (room.open) timing[room.open.key] = { openedAt: room.open.opensAt, durationMs: room.open.durationMs };
       room.timing = timing;
 
-      const patch = enterFrame(this.session, index, this.live);
+      const patch = this.withExtra(enterFrame(this.session, index, this.live));
       await this.write(index, patch, room);
       // An answer sent in the last instant may reach the stage a moment after the
       // reveal was computed. Look again shortly and correct the published numbers.
@@ -334,7 +336,7 @@ export class StageController {
   private async settle(index: number): Promise<void> {
     const room = this.room;
     if (!room || room.frame !== index || this.busy || this.stopped) return;
-    const patch = enterFrame(this.session, index, this.live);
+    const patch = this.withExtra(enterFrame(this.session, index, this.live));
     const sameView = JSON.stringify(patch.view) === JSON.stringify(room.view);
     const sameResults = !patch.results || this.published.get(patch.results.id) === JSON.stringify(patch.results.data);
     if (sameView && sameResults) return;
@@ -356,6 +358,41 @@ export class StageController {
     } finally {
       this.busy = false;
     }
+  }
+
+  /** A view that names a results document published by publishExtra carries its version. */
+  private withExtra(patch: FramePatch): FramePatch {
+    const res = patch.view.res;
+    if (typeof res === 'string' && this.extraV.has(res)) patch.view.rv = this.extraV.get(res);
+    return patch;
+  }
+
+  /**
+   * Write a results document while a frame is showing (for example AI feedback), and if
+   * the current view names it, tell the phones to read it again.
+   */
+  async publishExtra(id: string, data: Record<string, unknown>): Promise<void> {
+    const json = JSON.stringify(data);
+    if (this.published.get(id) === json || this.stopped) return;
+    this.published.set(id, json);
+    const v = (this.extraV.get(id) ?? 0) + 1;
+    this.extraV.set(id, v);
+    const batch = writeBatch(this.db);
+    batch.set(doc(this.roomRef(), 'results', id), data);
+    this.meter.writes++;
+    const room = this.room;
+    if (room && room.view.res === id && !this.busy) {
+      batch.update(this.roomRef(), toFs({ view: { ...room.view, rv: v }, seq: room.seq + 1, updatedAt: SERVER_TIME }));
+      this.meter.writes++;
+      this.meter.ruleReads++;
+    }
+    await batch.commit();
+  }
+
+  /** Read a results document (for example AI feedback published before the page was reloaded). */
+  async readResults(id: string): Promise<Record<string, any> | null> {
+    const snap = await getDoc(doc(this.roomRef(), 'results', id));
+    return snap.exists() ? snap.data() : null;
   }
 
   private async updateRoom(fields: Record<string, unknown>): Promise<void> {

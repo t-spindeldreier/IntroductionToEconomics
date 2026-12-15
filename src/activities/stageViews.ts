@@ -17,6 +17,10 @@ import { rankStage } from './rank/stage';
 import { wordsStage } from './words/stage';
 import { sortStage } from './sort/stage';
 import { factoryStage } from './factory/stage';
+import { aiboardStage } from './aiboard/stage';
+import { equationStage } from './equation/stage';
+import { mapStage } from './map/stage';
+import { linesStage } from './lines/stage';
 import { bulletsStage, endStage, introStage, lobbyStage, pictureStage, podiumStage, sectionStage } from './simple/stage';
 
 export const stageViews: Record<string, StageViewFn> = {
@@ -40,6 +44,10 @@ export const stageViews: Record<string, StageViewFn> = {
   words: wordsStage,
   sort: sortStage,
   factory: factoryStage,
+  aiboard: aiboardStage,
+  equation: equationStage,
+  map: mapStage,
+  lines: linesStage,
   podium: podiumStage,
   section: sectionStage,
   end: endStage,

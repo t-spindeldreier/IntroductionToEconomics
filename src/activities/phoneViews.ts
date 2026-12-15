@@ -16,6 +16,10 @@ import { rankPhone } from './rank/phone';
 import { wordsPhone } from './words/phone';
 import { sortPhone } from './sort/phone';
 import { factoryPhone } from './factory/phone';
+import { aiboardPhone } from './aiboard/phone';
+import { equationPhone } from './equation/phone';
+import { mapPhone } from './map/phone';
+import { linesPhone } from './lines/phone';
 import { endPhone, lobbyPhone, picturePhone, podiumPhone, sectionPhone } from './simple/phone';
 
 export const phoneViews: Record<string, PhoneViewFn> = {
@@ -36,6 +40,10 @@ export const phoneViews: Record<string, PhoneViewFn> = {
   words: wordsPhone,
   sort: sortPhone,
   factory: factoryPhone,
+  aiboard: aiboardPhone,
+  equation: equationPhone,
+  map: mapPhone,
+  lines: linesPhone,
   podium: podiumPhone,
   section: sectionPhone,
   end: endPhone,

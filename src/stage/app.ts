@@ -23,6 +23,7 @@ import { fromFs } from '../data/convert';
 import { stageViews } from '../activities/stageViews';
 import { joinBlock, stageCountdown, type StageEnv } from './env';
 import { formCount } from '../activities/form/stage';
+import { AiMarker, saveAiSettings, setMarker } from './ai';
 
 const auth = getAuth(app);
 if (USE_EMULATOR) connectAuthEmulator(auth, `http://${location.hostname}:9099`, { disableWarnings: true });
@@ -225,6 +226,9 @@ async function openRoom(code: string): Promise<void> {
     return replaceContent(root, page(h('p', { class: 'error' }, String(e)), h('a', { href: '#/stage' }, S.backHome)));
   }
   controller = ctl;
+  // AI marking of typed answers, if the session has prompts with a rubric.
+  const ai = new AiMarker(ctl, () => redraw());
+  setMarker(ai.prompts.length ? ai : null);
 
   const joinUrl = `${location.origin}${location.pathname}?r=${code}`;
   // sub: which answer of a form is on the screen; it starts again at the first one in every new frame.
@@ -340,6 +344,8 @@ async function openRoom(code: string): Promise<void> {
               h('button', { class: 'btn small-btn', onclick: () => void run(S.working, () => ctl.simulate(Math.min(300, Math.max(1, Number(count.value) || 30)))) }, S.simulate)),
             h('button', { class: 'btn small-btn', onclick: () => void run(S.working, () => ctl.removeFakes()) }, S.removeFakes),
 
+            ai.prompts.length ? aiBlock() : null,
+
             h('h3', null, S.data),
             h('button', { class: 'btn small-btn', onclick: () => {
               const csv = ctl.exportCsv(ui.includeFakes);
@@ -364,6 +370,28 @@ async function openRoom(code: string): Promise<void> {
             } }, S.deleteRoom),
             h('p', null, h('a', { href: '#/stage' }, S.backHome)))),
         h('p', { class: 'muted small' }, S.keys)));
+  };
+
+  // AI marking settings: where the helper runs, which model, on or off. Shows no answers.
+  const aiBlock = (): HTMLElement => {
+    const s = ai.settings;
+    const set = (patch: Partial<typeof s>) => { ai.settings = { ...s, ...patch }; saveAiSettings(ai.settings); void ai.check(); ai.tick(); };
+    const url = h('input', { type: 'text', value: s.url, class: 'ai-url', 'aria-label': S.aiHelperUrl,
+      onchange: (e: Event) => set({ url: (e.target as HTMLInputElement).value.trim().replace(/\/$/, '') }) });
+    const models = ai.models.includes(s.model) ? ai.models : [s.model, ...ai.models];
+    const marked = [...ai.marks.values()].reduce((n, m) => n + m.size, 0);
+    return h('div', null,
+      h('h3', null, S.aiTitle),
+      h('p', { class: `small ${ai.status === 'error' ? 'error' : 'muted'}` },
+        ai.status === 'ok' ? S.aiOk(marked) : ai.status === 'error' ? S.aiError(ai.error) : S.aiIdle),
+      h('label', { class: 'check small' },
+        h('input', { type: 'checkbox', checked: s.on, onchange: (e: Event) => set({ on: (e.target as HTMLInputElement).checked }) }), ' ', S.aiOn),
+      h('div', { class: 'button-row' },
+        h('select', { class: 'ai-model', 'aria-label': S.aiModel, onchange: (e: Event) => set({ model: (e.target as HTMLSelectElement).value }) },
+          models.map((m) => h('option', { value: m, selected: m === s.model }, m))),
+        h('button', { class: 'btn small-btn', onclick: () => { void ai.check(); ai.retryFailed(); } }, S.aiCheck)),
+      url,
+      h('p', { class: 'muted small' }, S.aiNote));
   };
 
   const onKey = (e: KeyboardEvent) => {
@@ -393,5 +421,9 @@ async function openRoom(code: string): Promise<void> {
   };
 
   ctl.onChange(redraw);
+  if (ai.prompts.length) {
+    ctl.onChange(() => ai.tick());
+    void ai.check();
+  }
   ctl.start();
 }
