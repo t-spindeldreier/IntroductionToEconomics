@@ -83,6 +83,11 @@ const server = createServer(async (req, res) => {
   }
   process.stdout.write(`\rForwarded ${forwarded} requests, ${failed} failed.   `);
 });
+server.on('error', (e) => {
+  if (e.code === 'EADDRINUSE') console.error(`Another AI helper is already running (port ${PORT}). Close its window first, then start this one again.`);
+  else console.error(e);
+  process.exit(1);
+});
 server.listen(PORT, '127.0.0.1', () => {
   console.log(`AI helper running. Open the stage here (not on github.io):  http://localhost:${PORT}/#/stage`);
   console.log(`AI requests go to ${UPSTREAM}. Leave this window open during class. Close it to stop.`);

@@ -14,6 +14,8 @@ import { formTexts } from '../activities/form/def';
 
 export const AI_BOARD = 'ai-board';
 const MAX_ATTEMPTS = 5;
+/** KI:connect refuses at once when the key is busy, so asking again soon is cheap. */
+const BUSY_PAUSE = 2500;
 export const aiDocId = (a: Activity) => `ai-${a.id}`;
 
 export interface AiSettings { url: string; model: string; on: boolean }
@@ -45,7 +47,7 @@ Feedback: speak to the students ("you"), friendly and specific: say what is good
 export class AiMarker {
   /** Marks per prompt id. */
   readonly marks = new Map<string, Map<string, Mark>>();
-  status: 'idle' | 'ok' | 'error' = 'idle';
+  status: 'idle' | 'ok' | 'busy' | 'error' = 'idle';
   error = '';
   models: string[] = [];
   private pending = new Set<string>();
@@ -121,7 +123,15 @@ export class AiMarker {
         this.queue.push({ a, r, text });
       }
     }
+    // Failed answers that still have to wait: make sure somebody looks again.
+    const waiting = [...this.failures.values()].filter((f) => f.n < MAX_ATTEMPTS && f.until > Date.now()).map((f) => f.until);
+    if (waiting.length) this.later(Math.min(...waiting) - Date.now());
     this.pump();
+  }
+
+  /** Real answers that still wait for the AI. */
+  get waiting(): number {
+    return this.pending.size;
   }
 
   private pump(): void {
@@ -142,6 +152,7 @@ export class AiMarker {
 
   private async mark({ a, r, text }: { a: Activity; r: Resp; text: string }): Promise<void> {
     const k = `${a.id}/${r.pid}`;
+    let requeued = false;
     try {
       const res = await fetch(`${this.settings.url}/chat/completions`, {
         method: 'POST',
@@ -152,10 +163,16 @@ export class AiMarker {
           { role: 'user', content: `Question: ${plain(a.text)}\n\nGuidelines for a good answer: ${a.rubric}\n\nStudents' answer: """${text.slice(0, 600)}"""` }] }),
       });
       if (res.status === 429) {
-        // Too many requests: pause everything, as long as the server asks (default 20 s).
+        // The key is busy: pause shortly, then the same answer again. This never counts as
+        // a failed attempt, so no answer is given up because KI:connect was busy.
         const after = Number(res.headers.get('retry-after'));
-        this.pausedUntil = Date.now() + (after > 0 ? after * 1000 : 20000);
-        throw new Error('KI:connect: too many requests, pausing');
+        this.pausedUntil = Date.now() + (after > 0 ? Math.min(after * 1000, 30000) : BUSY_PAUSE);
+        this.queue.unshift({ a, r, text });
+        requeued = true;
+        this.status = 'busy';
+        this.error = '';
+        this.onUpdate();
+        return;
       }
       if (!res.ok) throw new Error(`AI answered ${res.status}`);
       const d = await res.json();
@@ -174,7 +191,7 @@ export class AiMarker {
       this.onUpdate();
       if (n < MAX_ATTEMPTS) this.later(Math.max(until, this.pausedUntil) - Date.now());
     } finally {
-      this.pending.delete(k);
+      if (!requeued) this.pending.delete(k);
     }
   }
 

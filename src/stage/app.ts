@@ -278,6 +278,11 @@ async function openRoom(code: string): Promise<void> {
         h('span', { class: 'status-code' }, room.code),
         h('span', null, `${ctl.participants.size} ${S.joinedShort}`),
         room.status === 'closed' ? h('span', { class: 'closed-flag' }, S.roomIsClosed) : null,
+        // Typed answers get feedback: say so when it cannot work, or how many still wait.
+        ai.prompts.length && ai.settings.on
+          ? ai.status === 'error' ? h('span', { class: 'closed-flag' }, S.aiFlag)
+            : ai.waiting ? h('span', null, S.aiWaiting(ai.waiting)) : null
+          : null,
         h('span', { class: 'spacer' }),
         h('button', { class: 'ghost', onclick: () => { ui.panel = !ui.panel; draw(); } }, 'H'),
         h('span', { class: 'next-hint' }, `${S.next}: ${next ?? S.endOfSession}`)),
@@ -388,7 +393,7 @@ async function openRoom(code: string): Promise<void> {
     return h('div', null,
       h('h3', null, S.aiTitle),
       h('p', { class: `small ${ai.status === 'error' ? 'error' : 'muted'}` },
-        ai.status === 'ok' ? S.aiOk(marked) : ai.status === 'error' ? S.aiError(ai.error) : S.aiIdle),
+        ai.status === 'ok' ? S.aiOk(marked) : ai.status === 'busy' ? S.aiBusy(marked, ai.waiting) : ai.status === 'error' ? S.aiError(ai.error) : S.aiIdle),
       h('label', { class: 'check small' },
         h('input', { type: 'checkbox', checked: s.on, onchange: (e: Event) => set({ on: (e.target as HTMLInputElement).checked }) }), ' ', S.aiOn),
       h('div', { class: 'button-row' },
