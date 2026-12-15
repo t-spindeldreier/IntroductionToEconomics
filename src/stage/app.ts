@@ -28,6 +28,9 @@ import { AiMarker, saveAiSettings, setMarker } from './ai';
 const auth = getAuth(app);
 if (USE_EMULATOR) connectAuthEmulator(auth, `http://${location.hostname}:9099`, { disableWarnings: true });
 
+/** Where students join: the deployed site (used when the stage runs on the AI helper). */
+const PUBLIC_SITE = 'https://t-spindeldreier.github.io/IntroductionToEconomics/';
+
 let root: HTMLElement;
 let user: User | null = null;
 let isHost = false;
@@ -230,7 +233,9 @@ async function openRoom(code: string): Promise<void> {
   const ai = new AiMarker(ctl, () => redraw());
   setMarker(ai.prompts.length ? ai : null);
 
-  const joinUrl = `${location.origin}${location.pathname}?r=${code}`;
+  // On the AI helper (http://localhost:8787) the QR code must still show the public site.
+  const onHelper = !USE_EMULATOR && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const joinUrl = `${onHelper ? PUBLIC_SITE : `${location.origin}${location.pathname}`}?r=${code}`;
   // sub: which answer of a form is on the screen; it starts again at the first one in every new frame.
   const ui = { join: false, panel: false, includeFakes: false, busy: '', sub: 0, subFrame: -1 };
   const stageEl = h('div', { class: 'stage' });

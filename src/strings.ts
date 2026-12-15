@@ -129,7 +129,7 @@ export const S = {
   aiTitle: 'AI marking',
   aiIdle: 'Checking the AI helper …',
   aiOk: (n: number) => `AI helper connected · ${n} answers marked`,
-  aiError: (e: string) => `AI helper not reachable (${e}). Start start-ai-helper.cmd on this computer, then press Check.`,
+  aiError: (e: string) => `AI helper not reachable (${e}). Double-click start-ai-helper.cmd and use the stage it opens (http://localhost:8787/#/stage), then press Check.`,
   aiOn: 'Mark real answers with the AI',
   aiModel: 'AI model',
   aiCheck: 'Check',

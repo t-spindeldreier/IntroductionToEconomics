@@ -18,7 +18,10 @@ export const aiDocId = (a: Activity) => `ai-${a.id}`;
 
 export interface AiSettings { url: string; model: string; on: boolean }
 const STORE = 'econ-ai';
-const DEFAULTS: AiSettings = { url: 'http://localhost:8787/v1', model: 'mistral-small-4-119b-2603', on: true };
+// Served by the AI helper (the normal case): the helper is the same address. Otherwise
+// (for example on github.io) the browser will probably block it, but try.
+const SAME = typeof location !== 'undefined' && !import.meta.env.DEV && /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const DEFAULTS: AiSettings = { url: SAME ? `${location.origin}/v1` : 'http://localhost:8787/v1', model: 'mistral-small-4-119b-2603', on: true };
 
 export function aiSettings(): AiSettings {
   try {
@@ -112,7 +115,7 @@ export class AiMarker {
         if (f && (f.n >= MAX_ATTEMPTS || f.until > Date.now())) continue;
         const text = formTexts(r, 1)?.[0]?.trim();
         if (!text) continue;
-        if (r.fake) { this.store(a, r.pid, simulated(r.pid, a.id)); continue; }
+        if (r.fake) { this.store(a, r.pid, simulated(a, r.pid, text)); continue; }
         if (!this.settings.on) continue;
         this.pending.add(k);
         this.queue.push({ a, r, text });
@@ -242,8 +245,10 @@ export function parseMark(text: string): Mark | null {
   }
 }
 
-function simulated(pid: string, id: string): Mark {
+/** A simulated student's mark: the score the session file gives its example answer, or a made-up one. */
+function simulated(a: Activity, pid: string, text: string): Mark {
+  const known = (a.simulated as { text: string; score: number | null }[] | undefined)?.find((x) => x.text === text);
   let x = 7;
-  for (const c of pid + id) x = (x * 31 + c.charCodeAt(0)) % 1000003;
-  return [3 + (x % 8), 'Simulated feedback for a rehearsal: no AI was asked.'];
+  for (const c of pid + a.id) x = (x * 31 + c.charCodeAt(0)) % 1000003;
+  return [known?.score ?? 3 + (x % 8), 'Simulated feedback for a rehearsal: no AI was asked.'];
 }

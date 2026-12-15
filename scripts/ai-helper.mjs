@@ -2,6 +2,11 @@
 // page's marking requests to KI:connect.nrw and adds the API key. KI:connect does not
 // accept calls straight from a web page (no CORS), and the key must never be in the app.
 //
+// It also serves the stage itself at http://localhost:8787/#/stage (the live site's files,
+// fetched from GitHub Pages): browsers block a page on the internet from calling a helper
+// on this computer, but a page served by the helper may call it. Students still join on
+// the public site: the stage shows the public address in its QR code.
+//
 // Start it before class: double-click start-ai-helper.cmd (or: node scripts/ai-helper.mjs).
 // The key is read from the file .econ-ai-key in your home folder (never commit it).
 // Only the stage page on the live site and local test pages may use it, and only for
@@ -11,10 +16,12 @@ import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { exec } from 'node:child_process';
 
 const PORT = Number(process.env.ECON_AI_PORT ?? 8787);
 const UPSTREAM = (process.env.ECON_AI_URL ?? 'https://chat.kiconnect.nrw/api/v1').replace(/\/$/, '');
 const KEY_FILE = join(homedir(), '.econ-ai-key');
+const SITE = (process.env.ECON_SITE ?? 'https://t-spindeldreier.github.io/IntroductionToEconomics').replace(/\/$/, '');
 const ALLOWED = [/^https:\/\/t-spindeldreier\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 
 let key;
@@ -39,6 +46,17 @@ const server = createServer(async (req, res) => {
   };
   if (req.method === 'OPTIONS') { res.writeHead(204, cors).end(); return; }
   const path = (req.url ?? '').split('?')[0];
+  // The stage page: the live site's files, passed through unchanged.
+  if (req.method === 'GET' && !path.startsWith('/v1/')) {
+    try {
+      const page = await fetch(SITE + (path === '/' ? '/index.html' : path), { signal: AbortSignal.timeout(20000), cache: 'no-store' });
+      const type = page.headers.get('content-type') ?? 'application/octet-stream';
+      res.writeHead(page.status, { 'Content-Type': type, 'Cache-Control': 'no-store' }).end(Buffer.from(await page.arrayBuffer()));
+    } catch (e) {
+      res.writeHead(502, { 'Content-Type': 'text/plain' }).end(`Could not load the stage from ${SITE}: ${e}`);
+    }
+    return;
+  }
   const ok = (req.method === 'GET' && path === '/v1/models') || (req.method === 'POST' && path === '/v1/chat/completions');
   if (!ok) { res.writeHead(404, cors).end(); return; }
   try {
@@ -66,6 +84,11 @@ const server = createServer(async (req, res) => {
   process.stdout.write(`\rForwarded ${forwarded} requests, ${failed} failed.   `);
 });
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`AI helper running on http://localhost:${PORT} -> ${UPSTREAM}`);
-  console.log('Leave this window open during class. Close it to stop.');
+  console.log(`AI helper running. Open the stage here (not on github.io):  http://localhost:${PORT}/#/stage`);
+  console.log(`AI requests go to ${UPSTREAM}. Leave this window open during class. Close it to stop.`);
+  // With --open (start-ai-helper.cmd): open the stage in the default browser.
+  if (process.argv.includes('--open')) {
+    const url = `http://localhost:${PORT}/#/stage`;
+    exec(process.platform === 'win32' ? `start "" "${url}"` : process.platform === 'darwin' ? `open "${url}"` : `xdg-open "${url}"`);
+  }
 });

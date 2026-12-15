@@ -25,6 +25,9 @@
 //                lets an AI (KI:connect, through the AI helper on the tutor's computer) mark
 //                each answer 0-10 with a short feedback that the phone shows; it adds the
 //                phase "best" (the AI's top answers) after "picks". Never sent to phones.
+//   simulated    with answers: example answers for simulated students in a rehearsal,
+//                each "text" or { text, score } (the mark they get, 0-10, instead of
+//                asking the AI); never sent to phones
 //   image        file name of a figure shown with the prompt (projector only)
 //   revealImage  file name of a figure shown with the hidden text (projector only)
 //
@@ -40,7 +43,18 @@ export const promptDef: ActivityDef = {
 
   validate(a, v) {
     v.only(a, ['type', 'id', 'text', 'timer', 'autostart', 'reveal', 'label', 'mode', 'revealTitle', 'image', 'revealImage',
-      'title', 'reveals', 'phoneShows', 'answers', 'hint', 'maxLength', 'rubric']);
+      'title', 'reveals', 'phoneShows', 'answers', 'hint', 'maxLength', 'rubric', 'simulated']);
+    if (a.simulated !== undefined) {
+      const ok = Array.isArray(a.simulated) && a.simulated.length <= 30 && a.simulated.every((x: any) =>
+        (typeof x === 'string' && x.length <= 300) ||
+        (typeof x === 'object' && x !== null && typeof x.text === 'string' && x.text.length <= 300 && Number.isInteger(x.score) && x.score >= 0 && x.score <= 10));
+      if (!ok) {
+        v.at('simulated').err('must be a list of at most 30 texts or { text, score } (score 0-10)');
+        a.simulated = undefined;
+      } else {
+        a.simulated = a.simulated.map((x: any) => (typeof x === 'string' ? { text: x, score: null } : { text: x.text, score: x.score }));
+      }
+    }
     v.text(a, 'rubric', { max: 1500 });
     if (a.rubric && !a.answers) v.at('rubric').err('needs "answers" (the AI marks typed answers)');
     v.number(a, 'answers', { min: 1, max: 8 });

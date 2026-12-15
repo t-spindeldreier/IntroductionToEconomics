@@ -97,6 +97,9 @@ export function fakeAnswer(a: Activity, frame: Frame, open: OpenWindow, pid: str
 
   // prompt with typed answers
   if (a.type === 'prompt' && open.type === 'form') {
+    if (Array.isArray(a.simulated) && a.simulated.length) {
+      return { delayMs, v: 0, t: JSON.stringify([a.simulated[Math.floor(rand() * a.simulated.length)].text]) };
+    }
     const pool = ['Because the jobs and firms are there', 'Hard to measure what people really know', 'Rents are too high', 'Family and friends live here',
       'TFP is only what is left over', 'To know which policy helps', 'Quality of schooling differs', 'Not sure, maybe culture?'];
     return { delayMs, v: 0, t: JSON.stringify([pool[Math.floor(rand() * pool.length)]]) };
