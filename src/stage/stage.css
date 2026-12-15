@@ -537,3 +537,7 @@
 .lines-svg { width: 100%; height: 100%; display: block; }
 .lines-source { font-size: 1.1vw; margin: 0; }
 .lines-view .answer-card.compact .answer-text { font-size: 1.45vw; }
+.words-question { margin: 0; font-size: 2.6vw; font-weight: 800; line-height: 1.2; color: var(--brand, #14304f); }
+.words-count { align-self: center; font-size: 1.4vw; font-weight: 700; color: var(--ink-2, #555); }
+.word.fresh { animation: word-pop 0.35s ease-out; }
+@keyframes word-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }

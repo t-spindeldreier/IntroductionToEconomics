@@ -125,6 +125,9 @@ export function fakeAnswer(a: Activity, frame: Frame, open: OpenWindow, pid: str
 
   // words: a few typical answers
   if (a.type === 'words') {
+    if (Array.isArray(a.simulated) && a.simulated.length) {
+      return { delayMs, v: 0, t: JSON.stringify([a.simulated[Math.floor(rand() * rand() * a.simulated.length)]]) };
+    }
     const pool = ['commuters', 'Volkswagen', 'VW headquarters', 'cars', 'high wages', 'industry', 'big factory', 'few inhabitants'];
     return { delayMs, v: 0, t: JSON.stringify([pool[Math.floor(rand() * rand() * pool.length)]]) };
   }

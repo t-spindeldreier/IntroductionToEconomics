@@ -9,8 +9,11 @@
 //   mode       how students work on it (pair, group, ...), as for prompts
 //   maxLength  characters per answer (default 40, at most 80)
 //   reveals    0 to 4 entries { title, text }: answer cards after the wall
+//   live       true: the wall grows on the projector while phones answer (no extra
+//              "wall" phase); good for an opening discussion
+//   simulated  example answers for simulated students in a rehearsal (never sent to phones)
 //
-// Phases: open, wall, reveal1 ... revealN.
+// Phases: open, wall (not with live), reveal1 ... revealN.
 //
 // An answer is stored like a form with one field: v = 0 and t = a JSON list with one
 // text (the security rules for forms apply).
@@ -46,7 +49,13 @@ export const wordsDef: ActivityDef = {
   type: 'words',
 
   validate(a, v) {
-    v.only(a, ['type', 'id', 'title', 'text', 'mode', 'maxLength', 'reveals']);
+    v.only(a, ['type', 'id', 'title', 'text', 'mode', 'maxLength', 'reveals', 'live', 'simulated']);
+    v.bool(a, 'live');
+    a.live ??= false;
+    if (a.simulated !== undefined && (!Array.isArray(a.simulated) || a.simulated.length > 30 || a.simulated.some((x: unknown) => typeof x !== 'string' || x.length > 80))) {
+      v.at('simulated').err('must be a list of at most 30 short texts');
+      a.simulated = undefined;
+    }
     v.text(a, 'title', { max: 120 });
     v.text(a, 'text', { required: true, max: 400 });
     if (a.mode !== undefined && !(a.mode in S.mode)) v.at('mode').err(`must be one of: ${Object.keys(S.mode).join(', ')}`);
@@ -67,7 +76,7 @@ export const wordsDef: ActivityDef = {
   },
 
   itemCount: () => 0,
-  phases: (a) => ['open', 'wall', ...a.reveals.map((_r: unknown, i: number) => `reveal${i + 1}`)],
+  phases: (a) => ['open', ...(a.live ? [] : ['wall']), ...a.reveals.map((_r: unknown, i: number) => `reveal${i + 1}`)],
   defaultPhases(a) {
     return this.phases(a);
   },
