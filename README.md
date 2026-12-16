@@ -358,7 +358,7 @@ prompt with `answers`. The stage page then sends each answer with the question a
 rubric to a language model on KI:connect.nrw, which returns a score from 0 to 10 and one
 or two sentences of feedback; the phone shows them within seconds. The prompt gets the
 extra phase `best` (the AI's top three answers, with nickname, score and feedback) after
-`picks`, and the random picks show their scores. `type: aiboard` is a slide with the
+`picks`, and the random picks come without scores, so that the class judges them itself. `type: aiboard` is a slide with the
 AI ranking: a podium of the phones with the most AI points; every phone sees its own
 points and place. The rubric stays on the stage: it is never sent to phones.
 Simulated students get simulated marks, so rehearsals never call the AI.

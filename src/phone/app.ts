@@ -16,6 +16,14 @@ export function startPhone(root: HTMLElement, code: string): void {
   const client = new PhoneClient(db, code, browserStore(), needsBoard);
   const draft: Record<string, any> = {};
   let lastSignature = '';
+  let lastTask = '';
+  let postponed: ReturnType<typeof setTimeout> | null = null;
+
+  /** Is the student typing in a text field right now? */
+  const typing = (): boolean => {
+    const el = document.activeElement;
+    return (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) && root.contains(el);
+  };
 
   const render = (force = false) => {
     // Rebuild only when something visible changed, so that typing in the guess
@@ -27,7 +35,18 @@ export function startPhone(root: HTMLElement, code: string): void {
       // a results document the view names (a game's outcome): whether it has arrived
       typeof room?.view.res === 'string' && client.extra[room.view.res] ? room.view.rv ?? 1 : null]);
     if (!force && signature === lastSignature) return;
+    // What the student is asked to do. Other updates (feedback for other students, a short
+    // loss of the connection) must not rebuild the screen while somebody types: that would
+    // remove the text field and close the keyboard. They are drawn when the typing ends.
+    const { rv: _version, ...view } = room?.view ?? { type: '' };
+    const task = JSON.stringify([client.status, room?.status, room?.open?.key, view, client.me,
+      room?.open ? client.answers[room.open.key] : null]);
+    if (!force && task === lastTask && typing()) {
+      postponed ??= setTimeout(() => { postponed = null; render(); }, 1000);
+      return;
+    }
     lastSignature = signature;
+    lastTask = task;
     replaceContent(root, screen());
   };
 

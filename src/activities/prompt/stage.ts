@@ -41,8 +41,6 @@ export const promptStage: StageViewFn = (env) => {
       const m = a.rubric ? marks?.get(pid) : undefined;
       return m ? h('span', { class: 'pick-score' }, `${m[0]}/10`) : null;
     };
-    const card = (x: { pid: string; text: string }, extra: HTMLElement | null = null) =>
-      [h('span', { class: 'pick-text' }, x.text), badge(x.pid), extra];
 
     if (phase === 'best') {
       const best = all.filter((x) => marks?.has(x.pid)).sort((x, y) => marks!.get(y.pid)![0] - marks!.get(x.pid)![0]).slice(0, 3);
@@ -53,8 +51,8 @@ export const promptStage: StageViewFn = (env) => {
         best.length === 0 ? h('p', { class: 'muted' }, S.aiNone) : null,
         h('div', { class: 'picks' }, best.map((x) => {
           const p = env.ctl.participants.get(x.pid);
-          return h('div', { class: 'pick best' }, ...card(x,
-            h('span', { class: 'pick-who' }, p ? nickname(p.adj, p.eco) : '', ' · ', h('em', null, marks!.get(x.pid)![1]))));
+          return h('div', { class: 'pick best' }, h('span', { class: 'pick-text' }, x.text), badge(x.pid),
+            h('span', { class: 'pick-who' }, p ? nickname(p.adj, p.eco) : '', ' · ', h('em', null, marks!.get(x.pid)![1])));
         })));
     }
 
@@ -68,12 +66,13 @@ export const promptStage: StageViewFn = (env) => {
       h('p', { class: 'kicker' }, S.promptPicks(state.shown.length, all.length)),
       state.shown.length === 0 ? h('p', { class: 'muted' }, S.formNone) : null,
       h('div', { class: 'picks' }, state.shown.map((_x, i) => {
-        const el = h('button', { class: 'pick', type: 'button', title: S.promptSwap, onclick: () => {
+        // No AI score here: the class should judge these answers itself.
+        const text = h('span', { class: 'pick-text' }, all[state.shown[i]].text);
+        return h('button', { class: 'pick', type: 'button', title: S.promptSwap, onclick: () => {
           if (state.next >= all.length) return; // no other answer left
           state.shown[i] = state.next++;
-          el.replaceChildren(...card(all[state.shown[i]]).filter((c): c is HTMLElement => c !== null));
-        } }, ...card(all[state.shown[i]]));
-        return el;
+          text.textContent = all[state.shown[i]].text;
+        } }, text);
       })));
   }
 
