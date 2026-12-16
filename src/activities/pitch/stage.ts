@@ -80,7 +80,7 @@ export const pitchStage: StageViewFn = (env) => {
       const p = env.ctl.participants.get(f.pid);
       return h('div', { class: `pick still pitch-result ${f.won ? 'won' : ''}` },
         h('div', { class: 'pitch-bar', style: `width:${(100 * f.votes) / most}%` }),
-        h('span', { class: 'pitch-letter' }, f.won ? '👑' : letter(i)),
+        h('span', { class: 'pitch-letter' }, letter(i)),
         h('span', { class: 'pick-text' }, f.text),
         h('span', { class: 'pick-score' }, S.pitchVotes(f.votes)),
         f.won && p ? h('span', { class: 'pick-who' }, nickname(p.adj, p.eco)) : null);

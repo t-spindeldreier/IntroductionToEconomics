@@ -1,5 +1,5 @@
 // Pitch and vote: every pair types one idea, a few ideas go into the final, the class
-// votes for the best one on the phones, and the winner gets a crown and points.
+// votes for the best one on the phones, and the winner is highlighted and gets points.
 //
 // Session file fields:
 //   text        the task
