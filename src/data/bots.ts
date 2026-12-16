@@ -105,6 +105,13 @@ export function fakeAnswer(a: Activity, frame: Frame, open: OpenWindow, pid: str
     return { delayMs, v: 0, t: JSON.stringify([pool[Math.floor(rand() * pool.length)]]) };
   }
 
+  // pitch and vote: an example idea, then a vote
+  if (a.type === 'pitch') {
+    if (open.type === 'choice') return { delayMs: delayMs * 0.7, v: Math.floor(rand() * rand() * (open.n ?? 1)) };
+    const pool: string[] = a.simulated?.length ? a.simulated : ['Simulated idea 1', 'Simulated idea 2', 'Simulated idea 3', 'Simulated idea 4'];
+    return { delayMs, v: 0, t: JSON.stringify([pool[Math.floor(rand() * pool.length)]]) };
+  }
+
   // factory race: a worker taps about 0.45 s per part on a tidy line, 1.15 s on a messy
   // one, faster or slower by person; the answer arrives when the last car is built
   if (a.type === 'factory') {

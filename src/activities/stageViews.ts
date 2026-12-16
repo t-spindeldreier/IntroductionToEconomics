@@ -21,6 +21,7 @@ import { aiboardStage } from './aiboard/stage';
 import { equationStage } from './equation/stage';
 import { mapStage } from './map/stage';
 import { linesStage } from './lines/stage';
+import { pitchStage } from './pitch/stage';
 import { bulletsStage, endStage, introStage, lobbyStage, pictureStage, podiumStage, sectionStage } from './simple/stage';
 
 export const stageViews: Record<string, StageViewFn> = {
@@ -48,6 +49,7 @@ export const stageViews: Record<string, StageViewFn> = {
   equation: equationStage,
   map: mapStage,
   lines: linesStage,
+  pitch: pitchStage,
   podium: podiumStage,
   section: sectionStage,
   end: endStage,

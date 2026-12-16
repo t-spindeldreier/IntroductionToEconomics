@@ -7,7 +7,7 @@ import { answerStatus } from '../../phone/env';
 import { formTexts } from '../form/def';
 
 /** With typed answers: the text box while the prompt is open, afterwards the own answer. */
-function typedPart(view: Parameters<PhoneViewFn>[0], env: Parameters<PhoneViewFn>[1]): HTMLElement | null {
+export function typedPart(view: Parameters<PhoneViewFn>[0], env: Parameters<PhoneViewFn>[1]): HTMLElement | null {
   if (!view.typed) return null;
   const key = view.key!;
   const answer = env.client.answers[key];
@@ -40,7 +40,7 @@ function typedPart(view: Parameters<PhoneViewFn>[0], env: Parameters<PhoneViewFn
     void env.client.submit(key, 0, undefined, JSON.stringify([t]));
   };
   return h('form', { class: 'typed-form', onsubmit: submit, novalidate: true }, box,
-    h('p', { class: 'muted small' }, S.promptShown), error, send);
+    h('p', { class: 'muted small' }, view.note ? String(view.note) : S.promptShown), error, send);
 }
 
 /** Prompt on the phone: how to work on it, the text, the phone's own data if the prompt refers to it; later the hidden text(s). */

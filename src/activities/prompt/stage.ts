@@ -1,4 +1,5 @@
 import { S } from '../../strings';
+import type { Resp } from '../../core/types';
 import { h, points, rich } from '../../ui/dom';
 import { modePill } from '../../ui/pill';
 import { answerCount, stageCountdown, type StageViewFn } from '../../stage/env';
@@ -16,6 +17,17 @@ const figure = (src: string | undefined) =>
 
 const heading = (title: string | undefined) => (title ? h('p', { class: 'kicker prompt-title' }, rich(title)) : null);
 
+/** Every answer once (case, spaces and full stops do not count), in a random order that
+ *  stays the same while the room lasts. */
+export function distinctAnswers(responses: Resp[], salt: string): { pid: string; text: string }[] {
+  const seen = new Set<string>();
+  return responses
+    .map((r) => ({ pid: r.pid, text: formTexts(r, 1)?.[0]?.trim() ?? '', k: armOf(r.pid, salt, 1 << 30) }))
+    .filter((x) => x.text !== '')
+    .sort((x, y) => x.k - y.k || (x.pid < y.pid ? -1 : 1))
+    .filter((x) => { const k = normWord(x.text); if (seen.has(k)) return false; seen.add(k); return true; });
+}
+
 /** Prompt on the stage: how to work on it, the text, a countdown, a figure; then the hidden text(s). */
 export const promptStage: StageViewFn = (env) => {
   const a = env.activity;
@@ -23,14 +35,7 @@ export const promptStage: StageViewFn = (env) => {
 
   // Typed answers: a few drawn at random. Click one to swap it for the next one.
   if (phase === 'picks' || phase === 'best') {
-    // Every answer once (case, spaces and full stops do not count), in a random order
-    // that stays the same while the room lasts.
-    const seen = new Set<string>();
-    const all = env.ctl.responses(a.id)
-      .map((r) => ({ pid: r.pid, text: formTexts(r, 1)?.[0]?.trim() ?? '', k: armOf(r.pid, `${a.id}:${env.room.code}`, 1 << 30) }))
-      .filter((x) => x.text !== '')
-      .sort((x, y) => x.k - y.k || (x.pid < y.pid ? -1 : 1))
-      .filter((x) => { const k = normWord(x.text); if (seen.has(k)) return false; seen.add(k); return true; });
+    const all = distinctAnswers(env.ctl.responses(a.id), `${a.id}:${env.room.code}`);
     const marks = marker?.marksOf(a.id);
     const badge = (pid: string) => {
       const m = a.rubric ? marks?.get(pid) : undefined;

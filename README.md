@@ -375,6 +375,14 @@ key; the stage marks four at a time and, when KI:connect is busy, keeps trying e
 seconds until every answer is marked. The bar at the bottom of the stage shows how many
 answers wait, or "No feedback: press H" when the helper cannot be reached. Do not run other heavy jobs on the same key during class.
 
+**Pitch and vote.** `type: pitch` with `text`, optional `title`, `mode` (default pair),
+`hint`, `maxLength`, `finalists` (2 to 5, default 4) and `simulated` (example ideas for
+rehearsals). Phases: every pair types one idea; some ideas, drawn at random, go into the
+final (click one on the stage to swap it); the class votes on the phones (not for the own
+idea); the result shows the votes and crowns the winner with the nickname. The winner gets
+10 points, the other finalists 5, added to the AI points in the ranking (`aiboard`; it
+needs at least one prompt with a `rubric` in the session).
+
 **Equation.** `type: equation` with `title`, 1 to 6 `lines` (`{ formula, text }`) and an
 optional `note`: one more line per key press, the newest framed. In all slide texts,
 `k^{α}` is written as a superscript and `A_{E}` as a subscript.

@@ -49,6 +49,8 @@ Feedback: speak to the students ("you"), friendly and specific: say what is good
 export class AiMarker {
   /** Marks per prompt id. */
   readonly marks = new Map<string, Map<string, Mark>>();
+  /** Extra points for the ranking per activity (pitch and vote): phone -> points. */
+  private bonus = new Map<string, Record<string, number>>();
   status: 'idle' | 'ok' | 'busy' | 'error' = 'idle';
   error = '';
   models: string[] = [];
@@ -99,7 +101,21 @@ export class AiMarker {
         for (const [pid, mark] of Object.entries<Mark>(d.f)) if (!m.has(pid)) m.set(pid, mark);
       } catch { /* not there yet */ }
     }
+    for (const a of Object.values(this.ctl.session.activities)) {
+      if (a.type !== 'pitch' || this.bonus.has(a.id)) continue;
+      try {
+        const d = await this.ctl.readResults(`pitch-${a.id}`);
+        if (d?.f && !this.bonus.has(a.id)) this.bonus.set(a.id, d.f);
+      } catch { /* not there yet */ }
+    }
     this.onUpdate();
+  }
+
+  /** Points from another activity for the ranking. */
+  setBonus(id: string, points: Record<string, number>): void {
+    if (JSON.stringify(this.bonus.get(id)) === JSON.stringify(points)) return;
+    this.bonus.set(id, points);
+    this.flushTimer ??= setTimeout(() => void this.flush(), 1200);
   }
 
   marksOf(id: string): Map<string, Mark> {
@@ -228,7 +244,7 @@ export class AiMarker {
     }
   }
 
-  /** Total AI points per phone, best first. */
+  /** Total points per phone (AI marks and extra points), best first. */
   board(): { pid: string; total: number; answers: number }[] {
     const totals = new Map<string, { total: number; answers: number }>();
     for (const m of this.marks.values()) {
@@ -236,6 +252,13 @@ export class AiMarker {
         const t = totals.get(pid) ?? { total: 0, answers: 0 };
         t.total += score;
         t.answers++;
+        totals.set(pid, t);
+      }
+    }
+    for (const points of this.bonus.values()) {
+      for (const [pid, p] of Object.entries(points)) {
+        const t = totals.get(pid) ?? { total: 0, answers: 0 };
+        t.total += p;
         totals.set(pid, t);
       }
     }

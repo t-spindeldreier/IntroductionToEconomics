@@ -26,6 +26,7 @@ import { aiboardDef } from './aiboard/def';
 import { equationDef } from './equation/def';
 import { mapDef } from './map/def';
 import { linesDef } from './lines/def';
+import { pitchDef } from './pitch/def';
 
 export const defs: Record<string, ActivityDef> = {
   lobby: lobbyDef,
@@ -52,6 +53,7 @@ export const defs: Record<string, ActivityDef> = {
   equation: equationDef,
   map: mapDef,
   lines: linesDef,
+  pitch: pitchDef,
   podium: podiumDef,
   section: sectionDef,
   end: endDef,

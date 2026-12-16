@@ -20,6 +20,7 @@ import { aiboardPhone } from './aiboard/phone';
 import { equationPhone } from './equation/phone';
 import { mapPhone } from './map/phone';
 import { linesPhone } from './lines/phone';
+import { pitchPhone } from './pitch/phone';
 import { endPhone, lobbyPhone, picturePhone, podiumPhone, sectionPhone } from './simple/phone';
 
 export const phoneViews: Record<string, PhoneViewFn> = {
@@ -44,6 +45,7 @@ export const phoneViews: Record<string, PhoneViewFn> = {
   equation: equationPhone,
   map: mapPhone,
   lines: linesPhone,
+  pitch: pitchPhone,
   podium: podiumPhone,
   section: sectionPhone,
   end: endPhone,

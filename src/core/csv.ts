@@ -73,6 +73,8 @@ export function responsesCsv(x: ExportInput): string {
       label = sortLabel(r.v, a.groups, a.cards.length); // the group of every card, in card order
     } else if (a?.type === 'words' || (a?.type === 'prompt' && a.answers)) {
       label = formTexts(r, 1)?.[0] ?? null;
+    } else if (r.t !== undefined && a?.type === 'pitch') {
+      label = formTexts(r, 1)?.[0] ?? null; // the idea (votes are exported under "<id>-vote")
     } else if (a?.type === 'split') {
       label = splitLabel(r.v); // the three shares, e.g. 30/20/50
     } else if (a?.type === 'farm') {

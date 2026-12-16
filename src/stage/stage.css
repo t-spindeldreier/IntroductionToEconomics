@@ -541,3 +541,14 @@
 .words-count { align-self: center; font-size: 1.4vw; font-weight: 700; color: var(--ink-2, #555); }
 .word.fresh { animation: word-pop 0.35s ease-out; }
 @keyframes word-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---------- pitch and vote ---------- */
+.pitch-letter { flex: none; width: 2.6vw; font-size: 2.2vw; font-weight: 800; color: var(--brand, #14304f); text-align: center; }
+.pick.still { cursor: default; }
+.pick.still:hover { outline: none; }
+.pitch-result { position: relative; overflow: hidden; }
+.pitch-result > * { position: relative; }
+.pitch-result > .pitch-bar { position: absolute; left: 0; top: 0; bottom: 0; background: #e3edf6; animation: pitch-grow 0.9s ease-out; }
+.pitch-result.won > .pitch-bar { background: #fbe7b2; }
+.pitch-result .pick-text { flex: 1 1 50%; }
+@keyframes pitch-grow { from { width: 0; } }
