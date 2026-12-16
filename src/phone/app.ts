@@ -47,7 +47,11 @@ export function startPhone(root: HTMLElement, code: string): void {
     }
     lastSignature = signature;
     lastTask = task;
-    replaceContent(root, screen());
+    const next = screen();
+    // Nothing visible changed (for example feedback for other students arrived): keep the
+    // screen as it is. Replacing it would swallow a tap on the text field or a button.
+    if (!force && root.childElementCount === 1 && root.firstElementChild!.outerHTML === next.outerHTML) return;
+    replaceContent(root, next);
   };
 
   const screen = (): HTMLElement => {
@@ -88,7 +92,8 @@ export function startPhone(root: HTMLElement, code: string): void {
     h('div', { class: 'phone' }, header, h('main', null, body),
       h('footer', { class: 'phone-footer' },
         !client.online ? h('p', { class: 'offline', role: 'status' }, S.reconnecting) : null,
-        h('p', null, S.privacy)));
+        h('p', null, S.privacy),
+        h('p', { class: 'small' }, `${S.version} ${__BUILD__}`)));
 
   client.onChange(() => render());
   client.start();

@@ -10,9 +10,10 @@ export function countdown(msLeft: () => number | null, opts: { class?: string; o
   const el = h('div', { class: `countdown ${opts.class ?? ''}`, role: 'timer' });
   let fired = false;
   let attached = false;
+  let unused = 0;
   const tick = () => {
     if (el.isConnected) attached = true;
-    else if (attached) return clearInterval(id); // removed from the page: stop
+    else if (attached || ++unused > 25) return clearInterval(id); // removed from the page, or never shown: stop
     const ms = msLeft();
     if (ms === null) return void (el.textContent = '');
     el.textContent = formatSeconds(ms);
