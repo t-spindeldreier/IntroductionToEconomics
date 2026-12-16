@@ -371,7 +371,7 @@ the repository or the database. The first time, the browser may ask whether the 
 access devices on your local network: allow it. Press H on the stage: "AI marking" shows
 whether the helper is connected, how many answers are marked, and the model (default
 Mistral Small 4, fast). KI:connect limits how many requests run at the same time per
-key; the stage marks two at a time and, when KI:connect is busy, keeps trying every few
+key; the stage marks four at a time and, when KI:connect is busy, keeps trying every few
 seconds until every answer is marked. The bar at the bottom of the stage shows how many
 answers wait, or "No feedback: press H" when the helper cannot be reached. Do not run other heavy jobs on the same key during class.
 

@@ -16,7 +16,7 @@ const start = async (ai: AiMarker) => { ai.tick(); await vi.advanceTimersByTimeA
 describe('AI marking queue', () => {
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
-  it('marks 60 simultaneous answers, two at a time, within a minute', async () => {
+  it('marks 60 simultaneous answers, four at a time, within half a minute', async () => {
     vi.useFakeTimers();
     let running = 0, most = 0;
     vi.stubGlobal('fetch', async () => {
@@ -27,8 +27,8 @@ describe('AI marking queue', () => {
     });
     const { ai, published } = setup(60);
     await start(ai);
-    await vi.advanceTimersByTimeAsync(50_000);
-    expect(most).toBe(2);
+    await vi.advanceTimersByTimeAsync(27_000);
+    expect(most).toBe(4);
     expect(Object.keys(published.get('ai-q').f)).toHaveLength(60);
   });
 

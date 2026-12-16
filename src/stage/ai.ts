@@ -14,6 +14,8 @@ import { formTexts } from '../activities/form/def';
 
 export const AI_BOARD = 'ai-board';
 const MAX_ATTEMPTS = 5;
+/** Answers marked at the same time. KI:connect accepted about 5 at once per key (Dec 2026). */
+const PARALLEL = 4;
 /** KI:connect refuses at once when the key is busy, so asking again soon is cheap. */
 const BUSY_PAUSE = 2500;
 export const aiDocId = (a: Activity) => `ai-${a.id}`;
@@ -137,7 +139,7 @@ export class AiMarker {
   private pump(): void {
     const wait = this.pausedUntil - Date.now();
     if (wait > 0) { this.later(wait); return; }
-    while (this.running < 2 && this.queue.length) {
+    while (this.running < PARALLEL && this.queue.length) {
       const job = this.queue.shift()!;
       this.running++;
       void this.mark(job).finally(() => { this.running--; this.pump(); });
