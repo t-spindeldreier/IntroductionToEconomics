@@ -3,7 +3,7 @@
 //
 // Session file fields:
 //   title      heading above the table
-//   columns    2 to 5 column headings
+//   columns    2 to 6 column headings
 //   rows       2 to 8 rows, each a list with one text per column; the first is the row's name
 //   stepwise   true = one key press per row (default: the whole table at once)
 //   note       optional sentence below the complete table
@@ -26,8 +26,8 @@ export const tableDef: ActivityDef = {
     v.text(a, 'note', { max: 300 });
     v.bool(a, 'stepwise');
     a.stepwise ??= false;
-    if (!texts(a.columns, 2, 5, 60)) {
-      v.at('columns').err('must be a list of 2 to 5 short texts');
+    if (!texts(a.columns, 2, 6, 60)) {
+      v.at('columns').err('must be a list of 2 to 6 short texts');
       a.columns = ['', ''];
     }
     if (!Array.isArray(a.rows) || a.rows.length < 2 || a.rows.length > 8) {

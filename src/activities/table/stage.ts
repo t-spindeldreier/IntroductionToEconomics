@@ -17,7 +17,7 @@ export const tableStage: StageViewFn = (env) => {
     h('h1', { class: 'headline' }, a.title),
     table,
     a.note ? h('p', { class: `plot-note muted ${shown === rows.length ? '' : 'prod-hidden'}` }, rich(a.note)) : null,
-    a.source ? h('p', { class: `figure-source muted ${shown === rows.length ? '' : 'prod-hidden'}` }, a.source) : null);
+    a.source ? h('p', { class: `figure-source muted ${shown === rows.length ? '' : 'prod-hidden'}` }, rich(a.source)) : null);
   fitText(view, table, 2.3, 1.5);
   return view;
 };
