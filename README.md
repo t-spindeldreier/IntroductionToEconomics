@@ -383,6 +383,12 @@ idea); the result shows the votes and crowns the winner with the nickname. The w
 10 points, the other finalists 5, added to the AI points in the ranking (`aiboard`; it
 needs at least one prompt with a `rubric` in the session).
 
+**Production function.** `type: production` with `title`, 2 or 3 `inputs`, a `factor` (TFP) and an
+`output` (each `{ symbol, label, text }`), a `formula`, and optional `words` and `note`. Three key presses:
+inputs, TFP, then output with the formula.
+
+**Tables** also take `widths` (one number per column, in percent) and `source` (small print).
+
 **Equation.** `type: equation` with `title`, 1 to 6 `lines` (`{ formula, text }`) and an
 optional `note`: one more line per key press, the newest framed. In all slide texts,
 `k^{α}` is written as a superscript and `A_{E}` as a subscript.
