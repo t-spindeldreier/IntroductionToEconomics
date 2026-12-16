@@ -1,6 +1,7 @@
 import { S } from '../../strings';
 import { h, points, rich } from '../../ui/dom';
 import { nickname } from '../../core/nicknames';
+import { fitText } from '../../stage/fit';
 import { joinBlock, type StageViewFn } from '../../stage/env';
 import { modePill } from '../../ui/pill';
 import { standingsUpTo } from '../choice/def';
@@ -62,14 +63,19 @@ export const pictureStage: StageViewFn = (env) => {
   const ok = (src: unknown): src is string => typeof src === 'string' && src.startsWith('data:image/');
   if (a.images || a.title || a.text) {
     const figures: { file: string; caption?: string }[] = a.images ?? [{ file: a.image }];
-    return h('div', { class: 'view gallery-view' },
-      a.title ? h('h1', { class: 'headline' }, a.title) : null,
-      h('div', { class: 'gallery' }, figures.map((f) => {
+    const text = a.text ? h('div', { class: 'answer-card compact' }, points(a.text, 'answer-text')) : null;
+    // One picture: the text stands beside it, so that the picture can be large.
+    const side = text && figures.length === 1 ? h('div', { class: 'side-text' }, text) : null;
+    if (side) fitText(side, side, 2.3, 1.4);
+    const gallery = h('div', { class: 'gallery' }, figures.map((f) => {
         const src = env.session.images[f.file];
         return h('figure', null, ok(src) ? h('img', { src, alt: f.caption ?? '' }) : null,
           f.caption ? h('figcaption', null, rich(f.caption)) : null);
-      })),
-      a.text ? h('div', { class: 'answer-card compact' }, points(a.text, 'answer-text')) : null,
+      }));
+    return h('div', { class: 'view gallery-view' },
+      a.title ? h('h1', { class: 'headline' }, a.title) : null,
+      side ? h('div', { class: 'side-row' }, gallery, side) : gallery,
+      side ? null : text,
       a.credit ? h('p', { class: 'credit muted' }, a.credit) : null);
   }
   const src = env.session.images[env.activity.image];

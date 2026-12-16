@@ -24,6 +24,7 @@ import { sortDef } from './sort/def';
 import { factoryDef } from './factory/def';
 import { aiboardDef } from './aiboard/def';
 import { equationDef } from './equation/def';
+import { productionDef } from './production/def';
 import { mapDef } from './map/def';
 import { linesDef } from './lines/def';
 import { pitchDef } from './pitch/def';
@@ -51,6 +52,7 @@ export const defs: Record<string, ActivityDef> = {
   factory: factoryDef,
   aiboard: aiboardDef,
   equation: equationDef,
+  production: productionDef,
   map: mapDef,
   lines: linesDef,
   pitch: pitchDef,

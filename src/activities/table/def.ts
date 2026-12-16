@@ -19,7 +19,9 @@ export const tableDef: ActivityDef = {
   type: 'table',
 
   validate(a, v) {
-    v.only(a, ['type', 'id', 'title', 'columns', 'rows', 'stepwise', 'note']);
+    v.only(a, ['type', 'id', 'title', 'columns', 'rows', 'stepwise', 'note', 'widths', 'source']);
+    v.text(a, 'source', { max: 300 });
+    if (a.widths !== undefined && !(Array.isArray(a.widths) && a.widths.length === a.columns?.length && a.widths.every((w: unknown) => typeof w === 'number' && w > 0))) v.at('widths').err('must be one number per column');
     v.text(a, 'title', { required: true, max: 120 });
     v.text(a, 'note', { max: 300 });
     v.bool(a, 'stepwise');

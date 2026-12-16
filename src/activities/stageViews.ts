@@ -19,6 +19,7 @@ import { sortStage } from './sort/stage';
 import { factoryStage } from './factory/stage';
 import { aiboardStage } from './aiboard/stage';
 import { equationStage } from './equation/stage';
+import { productionStage } from './production/stage';
 import { mapStage } from './map/stage';
 import { linesStage } from './lines/stage';
 import { pitchStage } from './pitch/stage';
@@ -47,6 +48,7 @@ export const stageViews: Record<string, StageViewFn> = {
   factory: factoryStage,
   aiboard: aiboardStage,
   equation: equationStage,
+  production: productionStage,
   map: mapStage,
   lines: linesStage,
   pitch: pitchStage,

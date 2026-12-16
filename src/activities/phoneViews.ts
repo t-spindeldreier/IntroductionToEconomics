@@ -43,6 +43,7 @@ export const phoneViews: Record<string, PhoneViewFn> = {
   factory: factoryPhone,
   aiboard: aiboardPhone,
   equation: equationPhone,
+  production: equationPhone, // nothing on the phones either
   map: mapPhone,
   lines: linesPhone,
   pitch: pitchPhone,

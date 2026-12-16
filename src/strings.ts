@@ -459,6 +459,7 @@ export const S = {
     aiboard: 'Ranking',
     pitch: 'Pitch and vote',
     equation: 'Equation',
+    production: 'Production function',
     map: 'Map',
     lines: 'Line chart',
     farm: 'Land market game',
