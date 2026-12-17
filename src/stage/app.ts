@@ -239,7 +239,40 @@ async function openRoom(code: string): Promise<void> {
   // sub: which answer of a form is on the screen; it starts again at the first one in every new frame.
   const ui = { join: false, panel: false, includeFakes: false, busy: '', sub: 0, subFrame: -1 };
   const stageEl = h('div', { class: 'stage' });
-  replaceContent(root, stageEl);
+  // The host panel lives outside the stage, so redrawing the slide does not touch it.
+  const panelEl = h('div', { class: 'panel-host', tabindex: -1, onclick: () => { ui.panel = false; draw(); } });
+  panelEl.hidden = true;
+  replaceContent(root, stageEl, panelEl);
+  let panelHtml = '';
+  let lastScroll = 0;
+  let simulateCount = '30';
+  panelEl.addEventListener('scroll', () => { lastScroll = Date.now(); }, { passive: true });
+
+  /** Updates the host panel only when its content changed, and never while somebody scrolls or edits a field in it. */
+  const drawPanel = (env: StageEnv) => {
+    if (!ui.panel) {
+      if (!panelEl.hidden) {
+        panelEl.hidden = true;
+        panelEl.replaceChildren();
+        panelHtml = '';
+      }
+      return;
+    }
+    const opening = panelEl.hidden;
+    const fresh = panel(env);
+    if (!opening) {
+      if (fresh.outerHTML === panelHtml) return;
+      const field = document.activeElement;
+      const editing = panelEl.contains(field) && field !== null && field.matches('input[type=text], input[type=number], select');
+      if (editing || Date.now() - lastScroll < 400) return void setTimeout(redraw, 500);
+    }
+    const top = opening ? 0 : panelEl.scrollTop;
+    panelHtml = fresh.outerHTML;
+    panelEl.hidden = false;
+    panelEl.replaceChildren(fresh);
+    panelEl.scrollTop = top;
+    if (opening) panelEl.focus({ preventScroll: true }); // arrow and page keys scroll the panel
+  };
 
   // Redraw at most once per animation frame, however many answers arrive.
   let queued = false;
@@ -286,8 +319,8 @@ async function openRoom(code: string): Promise<void> {
         h('span', { class: 'spacer' }),
         h('button', { class: 'ghost', onclick: () => { ui.panel = !ui.panel; draw(); } }, 'H'),
         h('span', { class: 'next-hint' }, `${S.next}: ${next ?? S.endOfSession}`)),
-      ui.join ? h('div', { class: 'overlay', onclick: () => { ui.join = false; draw(); } }, joinBlock(env)) : null,
-      ui.panel ? panel(env) : null);
+      ui.join ? h('div', { class: 'overlay', onclick: () => { ui.join = false; draw(); } }, joinBlock(env)) : null);
+    drawPanel(env);
   };
 
   const envOf = (room: NonNullable<StageController['room']>): StageEnv => {
@@ -334,10 +367,12 @@ async function openRoom(code: string): Promise<void> {
   // The host panel. It is visible on the projector, so it shows no answers.
   const panel = (env: StageEnv): HTMLElement => {
     const room = env.room;
-    const count = h('input', { type: 'number', min: 1, max: 300, value: 30, class: 'count-input', 'aria-label': S.simulate }) as HTMLInputElement;
+    const count = h('input', { type: 'number', min: 1, max: 300, value: simulateCount, class: 'count-input', 'aria-label': S.simulate,
+      oninput: (e: Event) => { simulateCount = (e.target as HTMLInputElement).value; } }) as HTMLInputElement;
     const stop = (e: Event) => e.stopPropagation();
-    return h('div', { class: 'overlay', onclick: () => { ui.panel = false; draw(); } },
-      h('div', { class: 'panel', onclick: stop, onkeydown: stop },
+    // Keys pressed in the panel do not move the slides; Escape still closes it.
+    const stopKeys = (e: KeyboardEvent) => { if (e.key !== 'Escape') e.stopPropagation(); };
+    return h('div', { class: 'panel', onclick: stop, onkeydown: stopKeys },
         h('h2', null, S.panel, ui.busy ? h('span', { class: 'muted' }, ` · ${ui.busy}`) : null),
         h('p', { class: 'muted small' }, S.panelHint),
         h('div', { class: 'panel-columns' },
@@ -379,13 +414,13 @@ async function openRoom(code: string): Promise<void> {
               void run(S.working, async () => { await ctl.deleteRoom(); location.hash = '#/stage'; });
             } }, S.deleteRoom),
             h('p', null, h('a', { href: '#/stage' }, S.backHome)))),
-        h('p', { class: 'muted small' }, S.keys)));
+        h('p', { class: 'muted small' }, S.keys));
   };
 
   // AI marking settings: where the helper runs, which model, on or off. Shows no answers.
   const aiBlock = (): HTMLElement => {
     const s = ai.settings;
-    const set = (patch: Partial<typeof s>) => { ai.settings = { ...s, ...patch }; saveAiSettings(ai.settings); void ai.check(); ai.tick(); };
+    const set = (patch: Partial<typeof s>) => { ai.settings = { ...ai.settings, ...patch }; saveAiSettings(ai.settings); void ai.check(); ai.tick(); };
     const url = h('input', { type: 'text', value: s.url, class: 'ai-url', 'aria-label': S.aiHelperUrl,
       onchange: (e: Event) => set({ url: (e.target as HTMLInputElement).value.trim().replace(/\/$/, '') }) });
     const models = ai.models.includes(s.model) ? ai.models : [s.model, ...ai.models];

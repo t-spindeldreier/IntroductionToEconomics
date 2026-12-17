@@ -361,7 +361,9 @@
 .ghost { font: inherit; color: inherit; background: none; border: 1px solid currentColor; border-radius: 0.4vw; padding: 0.1vw 0.6vw; cursor: pointer; opacity: 0.7; }
 
 /* ---------- host panel ---------- */
-.panel { width: min(92vw, 70rem); max-height: 90vh; overflow: auto; padding: 1.5rem; font-size: 1rem; line-height: 1.4; background: #fff; border-radius: 16px; box-shadow: 0 10px 50px rgba(20, 48, 79, 0.3); }
+.panel-host { position: fixed; inset: 0; z-index: 20; overflow-y: auto; overscroll-behavior: contain; padding: 3vh 4vw; background: rgba(245, 243, 238, 0.97); outline: none; }
+.panel-host[hidden] { display: none; }
+.panel { width: min(92vw, 70rem); margin: 0 auto; color: var(--ink); padding: 1.5rem; font-size: 1rem; line-height: 1.4; background: #fff; border-radius: 16px; box-shadow: 0 10px 50px rgba(20, 48, 79, 0.3); }
 .panel h2 { margin: 0 0 0.25rem; font-size: 1.3rem; color: var(--brand); }
 .panel h3 { margin: 1rem 0 0.4rem; font-size: 1rem; }
 .panel .btn { margin: 0.2rem 0; }
